@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { u } from '../lib/url';
+import site from '../data/site.json';
+interface Props { title?: string; description?: string; current?: string; image?: string; bodyClass?: string; noindex?: boolean; jsonld?: object }
+const { title, description = 'TEAM JUDY — сайт Клуба Джуди | Cyberpunk 2077: первого специализированного сообщества поклонников Джуди Альварес в России и СНГ, основанного 28 июня 2020 года. Архив 2357 публикаций, хронология, творчество и команда.', current = '', image = '/images/hero/og-scene.jpg', bodyClass = '', noindex = false, jsonld } = Astro.props;
+const fullTitle = title ? `${title} — TEAM JUDY` : 'TEAM JUDY | Клуб Джуди | Cyberpunk 2077';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(u(image), Astro.site);
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#07060d" />
+  <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="TEAM JUDY" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="sitemap" href={u('/sitemap.xml')} />
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+  <slot name="head" />
+</head>
+<body class={bodyClass}>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <Header current={current} />
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+  <Footer />
+  <script>
+    // Плавное появление блоков при прокрутке (без влияния на доступность: контент виден без JS).
+    const els = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      els.forEach((el) => io.observe(el));
+    } else els.forEach((el) => el.classList.add('is-in'));
+  </script>
+  <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+</body>
+</html>

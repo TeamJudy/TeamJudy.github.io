@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { u } from '../../lib/url';
+import { fmtDate } from '../../lib/format';
+import { albumsData, galleryItems } from '../../lib/data';
+const items = galleryItems as any[];
+const { categories, albums } = albumsData;
+const lb = items.map((it) => ({ src: u(it.src), title: it.title, caption: `${it.description}${it.historical ? '' : ' (не исторический материал)'}`, link: it.source_url, linkLabel: 'Источник ↗' }));
+const countIn = (slug: string) => items.filter((i) => i.album === slug).length;
+---
+<Base title="Галерея" current="gallery" description="Каталог изображений TEAM JUDY: альбомы, категории, исторические снимки и подготовленная структура для будущего фотоархива VK.">
+  <PageHead kicker="Галерея" title="Галерея клуба" word="GALLERY" crumbs={[['', 'Галерея']]} lead="Каталог изображений с альбомами и категориями. Оригинальный фотоархив сообщества ещё не импортирован — здесь только подтверждённые материалы." />
+  <section class="section section--tight">
+    <div class="container">
+      <div class="notice"><span>⏳</span><span><strong>Фотоархив VK ожидает импорта.</strong> По снимку страницы 2024 года в сообществе около 1,2 тыс. фотографий. Они появятся здесь после выгрузки отдельным инструментом и проверки прав авторов. Демонстрационные изображения не выдаются за исторические.</span></div>
+
+      <h2 class="g-h">Альбомы</h2>
+      <div class="grid grid-4">
+        {albums.map((a) => (
+          <a class:list={['card', 'album', a.status !== 'ready' && 'album--wait']} href={u(`/gallery/album/${a.slug}/`)}>
+            <div class="card__meta"><span>{categories.find((c) => c.id === a.category)?.label}</span><span class:list={[a.status === 'ready' ? 'ok' : 'wait']}>{a.status === 'ready' ? `${countIn(a.slug)} изобр.` : 'ожидает импорта'}</span></div>
+            <h3 class="card__title">{a.title}</h3><p class="card__text">{a.description}</p>
+          </a>
+        ))}
+      </div>
+
+      <div class="g-filters" data-g-filters>
+        <div role="group" aria-label="Категория"><span class="mono dim">Категория:</span>
+          <button type="button" class="tl-btn" aria-pressed="true" data-gcat="all">Все</button>
+          {categories.map((c) => <button type="button" class="tl-btn" aria-pressed="false" data-gcat={c.id}>{c.label}</button>)}
+        </div>
+        <div role="group" aria-label="Альбом"><span class="mono dim">Альбом:</span>
+          <button type="button" class="tl-btn tl-btn--alb" aria-pressed="true" data-galb="all">Все</button>
+          {albums.map((a) => <button type="button" class="tl-btn tl-btn--alb" aria-pressed="false" data-galb={a.slug}>{a.title}</button>)}
+        </div>
+        <p class="mono dim" aria-live="polite" data-g-count>Изображений: {items.length}</p>
+      </div>
+
+      <ul class="g-grid" data-g-grid>
+        {items.map((it, i) => (
+          <li class="g-item" data-cat={it.category} data-album={it.album}>
+            <button type="button" class="g-item__btn" data-lb-open="gallery" data-lb-index={i} aria-label={`Открыть: ${it.title}`}>
+              <img src={u(it.thumb)} alt={it.title} loading="lazy" width="480" height={Math.round(480 * it.height / it.width)} />
+            </button>
+            <div class="g-item__cap"><a href={u(`/gallery/item/${it.id}/`)}>{it.title}</a><span class="mono dim">{fmtDate(it.date)} · {it.historical ? 'исторический материал' : 'оформление сайта'}</span></div>
+          </li>
+        ))}
+      </ul>
+      <p class="notice notice--teal g-empty" hidden data-g-empty><span>⏳</span><span>В этой категории или альбоме изображений пока нет — материалы ожидают импорта фотоархива.</span></p>
+    </div>
+  </section>
+  <Lightbox group="gallery" items={lb} />
+</Base>
+<script>
+  const box = document.querySelector('[data-g-filters]');
+  if (box) {
+    let cat = 'all', alb = 'all';
+    const items = [...document.querySelectorAll<HTMLElement>('.g-item')];
+    const empty = document.querySelector<HTMLElement>('[data-g-empty]')!;
+    const count = document.querySelector('[data-g-count]')!;
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;
+      if (b.dataset.gcat) cat = b.dataset.gcat; if (b.dataset.galb) alb = b.dataset.galb;
+      box.querySelectorAll<HTMLButtonElement>('[data-gcat]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.gcat === cat)));
+      box.querySelectorAll<HTMLButtonElement>('[data-galb]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.galb === alb)));
+      let n = 0; items.forEach((it) => { const ok = (cat === 'all' || it.dataset.cat === cat) && (alb === 'all' || it.dataset.album === alb); it.hidden = !ok; if (ok) n++; });
+      empty.hidden = n > 0; count.textContent = `Изображений: ${n}`;
+    });
+  }
+</script>
+<style>
+  .g-h { font-size: 1.4rem; margin: 40px 0 18px; }
+  .album .ok { color: var(--teal); } .album .wait { color: var(--yellow); }
+  .album--wait { border-style: dashed; opacity: .85; }
+  .g-filters { display: grid; gap: 10px; margin: 44px 0 20px; }
+  .g-filters > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .g-filters p { margin: 0; font-size: .8rem; }
+  .tl-btn { background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 6px 12px; border-radius: 6px; font: 600 .88rem var(--font); cursor: pointer; min-height: 36px; }
+  .tl-btn:hover { color: #fff; border-color: var(--teal); }
+  .tl-btn[aria-pressed='true'] { background: var(--teal); color: #05040a; border-color: var(--teal); }
+  .tl-btn--alb[aria-pressed='true'] { background: var(--pink); border-color: var(--pink); }
+  .g-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+  .g-item__btn { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: #0b0916; cursor: zoom-in; border-radius: 10px; overflow: hidden; aspect-ratio: 4/3; }
+  .g-item__btn img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .4s; }
+  .g-item__btn:hover img { transform: scale(1.05); }
+  .g-item__cap { display: flex; flex-direction: column; gap: 2px; padding: 8px 2px; font-size: .92rem; }
+  .g-item__cap a { color: #fff; text-decoration: none; } .g-item__cap a:hover { color: var(--teal); }
+  .g-item__cap .mono { font-size: .72rem; }
+  .g-empty { margin-top: 20px; }
+</style>

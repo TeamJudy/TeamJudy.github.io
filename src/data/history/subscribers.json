@@ -1,0 +1,11 @@
+{
+  "note": "Отдельные архивные наблюдения. Между точками данных нет; значения не интерполируются.",
+  "points": [
+    { "date": "2021-03-15", "value": 613, "kind": "snapshot", "source": "Web Archive, снимок 15.03.2021", "url": "https://web.archive.org/web/20210315033439/https://vk.com/teamjudy" },
+    { "date": "2022-09-20", "value": 1256, "kind": "snapshot", "source": "Web Archive, снимок 20.09.2022", "url": "https://web.archive.org/web/20220920204606/https://vk.com/teamjudy" },
+    { "date": "2024-05-28", "value": 1669, "kind": "snapshot", "source": "Web Archive, снимок 28.05.2024", "url": "https://web.archive.org/web/20240528103424/https://vk.com/teamjudy" }
+  ],
+  "textual": [
+    { "date": "2023-06-28", "value": 1500, "qualifier": "более", "kind": "post", "source": "Публикация №1730 к третьей годовщине: «объединили вокруг себя уже более полторы тысячи единомышленников»", "post": 1730 }
+  ]
+}

@@ -1,0 +1,46 @@
+---
+import { u } from '../lib/url';
+import site from '../data/site.json';
+import stats from '../data/generated/stats.json';
+const cols = [
+  { title: 'Клуб', links: [['/about/', 'О клубе'], ['/team/', 'Наша команда'], ['/community/', 'Сообщество'], ['/news/', 'Новости']] },
+  { title: 'Летопись', links: [['/history/', 'Хронология'], ['/history/time-machine/', 'Машина времени'], ['/archive/', 'Архив публикаций'], ['/archive/rubrics/', 'Рубрики']] },
+  { title: 'Творчество', links: [['/creativity/', 'Творчество'], ['/authors/', 'Авторы'], ['/gallery/', 'Галерея']] },
+];
+---
+<footer class="site-footer">
+  <hr class="divider" />
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <p class="site-footer__logo">TEAM <span>JUDY</span></p>
+      <p class="muted">Клуб Джуди | Cyberpunk 2077 — первое специализированное сообщество поклонников Джуди Альварес в России и СНГ. С 28.06.2020.</p>
+      <div class="btn-row">
+        <a class="btn btn--sm" href={site.vk} target="_blank" rel="noopener">Клуб в VK</a>
+        <a class="btn btn--ghost btn--sm" href={site.founderPortfolio} target="_blank" rel="noopener">NomberProjects</a>
+      </div>
+    </div>
+    {cols.map((c) => (
+      <nav aria-label={c.title}>
+        <p class="site-footer__title">{c.title}</p>
+        <ul>{c.links.map(([h, l]) => <li><a href={u(h)}>{l}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+  <div class="container site-footer__legal">
+    <p>{site.disclaimer}</p>
+    <p class="dim mono">Архив: {stats.total} публикаций, 28.06.2020 — 30.11.2026 · Исходный код: <a href={site.repo} target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+<style>
+  .site-footer { margin-top: 40px; background: linear-gradient(180deg, transparent, rgba(154,107,255,.06)); }
+  .site-footer__grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; padding: 56px 0 32px; }
+  .site-footer__logo { font-family: var(--display); font-weight: 900; font-size: 1.6rem; letter-spacing: .14em; margin-bottom: 10px; }
+  .site-footer__logo span { color: var(--pink); }
+  .site-footer__title { font-family: var(--mono); text-transform: uppercase; letter-spacing: .18em; font-size: .76rem; color: var(--teal); }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .site-footer ul a { color: var(--muted); text-decoration: none; }
+  .site-footer ul a:hover { color: #fff; }
+  .site-footer__legal { border-top: 1px solid var(--line); padding: 22px 0 36px; font-size: .84rem; color: var(--dim); }
+  .site-footer__legal p { margin: 0 0 6px; max-width: 110ch; }
+  @media (max-width: 860px) { .site-footer__grid { grid-template-columns: 1fr 1fr; } .site-footer__brand { grid-column: 1 / -1; } }
+</style>

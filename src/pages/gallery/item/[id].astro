@@ -1,0 +1,33 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { u } from '../../../lib/url';
+import { fmtDate } from '../../../lib/format';
+import { albumsData, galleryItems } from '../../../lib/data';
+export function getStaticPaths() { return (galleryItems as any[]).map((it) => ({ params: { id: it.id }, props: { it } })); }
+const { it } = Astro.props as { it: any };
+const album = albumsData.albums.find((a) => a.slug === it.album)!;
+---
+<Base title={it.title} current="gallery" description={it.description} image={it.src}>
+  <PageHead kicker={`Галерея · ${album.title}`} title={it.title} word="IMAGE" crumbs={[['/gallery/', 'Галерея'], [`/gallery/album/${album.slug}/`, album.title], ['', it.title]]} />
+  <section class="section section--tight">
+    <div class="container gi">
+      <a class="gi__img" href={u(it.src)} target="_blank" rel="noopener"><img src={u(it.src)} alt={it.title} width={it.width} height={it.height} /></a>
+      <div class="panel">
+        <p class="muted">{it.description}</p>
+        <dl class="table-like">
+          <dt>Дата</dt><dd>{fmtDate(it.date)}</dd>
+          <dt>Автор / источник</dt><dd>{it.author}</dd>
+          <dt>Альбом</dt><dd><a href={u(`/gallery/album/${album.slug}/`)}>{album.title}</a></dd>
+          <dt>Статус</dt><dd>{it.historical ? 'исторический материал' : 'оформление сайта, не исторический материал'}</dd>
+          {it.source_url && (<><dt>Оригинал</dt><dd><a href={it.source_url} target="_blank" rel="noopener">Открыть источник ↗</a></dd></>)}
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .gi { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+  .gi__img img { border-radius: 10px; border: 1px solid var(--line); background: #edeef0; }
+  @media (max-width: 860px) { .gi { grid-template-columns: 1fr; } }
+</style>

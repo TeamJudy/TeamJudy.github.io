@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import { u } from '../../lib/url';
+import { fmtDate, fmtUtc } from '../../lib/format';
+import { news, posts, postsByDate, stats } from '../../lib/data';
+const newsRubric = posts.filter((p) => p.rubrics.includes('novosti')).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 6);
+const recent = postsByDate.slice(0, 6);
+const items = news.items.slice().sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base title="Новости" current="news" description="Новости Клуба Джуди: анонсы, обновления, годовщины и новые публикации.">
+  <PageHead kicker="Сейчас" title="Новости клуба" word="NEWS" crumbs={[['', 'Новости']]} lead="Современная жизнь клуба: анонсы, обновления и новые публикации. Новости добавляются вручную через файл данных." />
+  <section class="section section--tight">
+    <div class="container n-grid">
+      <div>
+        <ol class="n-list">
+          {items.map((n) => (
+            <li class="reveal"><a class="card" href={u(`/news/${n.slug}/`)}>
+              <div class="card__meta"><time datetime={n.date}>{fmtDate(n.date)}</time><span style="color:var(--pink)">{n.type}</span></div>
+              <h2 class="card__title">{n.title}</h2><p class="card__text">{n.text}</p>
+            </a></li>
+          ))}
+        </ol>
+      </div>
+      <aside class="n-side">
+        <div class="notice"><span>ℹ</span><span><strong>Без автосинхронизации.</strong> Сайт не подключён к VK автоматически. Последняя публикация в архиве — от {fmtUtc(stats.last.iso)}. Свежие новости всегда в <a href="https://vk.ru/teamjudy" target="_blank" rel="noopener">сообществе VK</a>.</span></div>
+        <div class="panel"><p class="kicker">Как добавить новость</p><p class="muted" style="font-size:.92rem">Запись в <code>src/data/news.json</code>: дата, тип, заголовок, текст и номера связанных публикаций. После коммита в ветку main сайт пересобирается и публикуется автоматически.</p></div>
+      </aside>
+    </div>
+  </section>
+  <section class="section section--tight"><div class="container">
+    <h2 class="n-h">Последние публикации архива</h2>
+    <div class="grid grid-3">{recent.map((p) => <PostCard post={p} />)}</div>
+    <h2 class="n-h">Рубрика #Новости@teamjudy</h2>
+    <div class="grid grid-3">{newsRubric.map((p) => <PostCard post={p} />)}</div>
+    <a class="btn btn--ghost btn--sm" style="margin-top:20px" href={u('/archive/rubric/novosti/')}>Все новости в архиве</a>
+  </div></section>
+</Base>
+<style>
+  .n-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; }
+  .n-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .n-list h2 { font-size: 1.2rem; }
+  .n-side { display: grid; gap: 16px; position: sticky; top: calc(var(--header-h) + 16px); }
+  .n-h { font-size: 1.3rem; margin: 40px 0 16px; }
+  @media (max-width: 860px) { .n-grid { grid-template-columns: 1fr; } .n-side { position: static; } }
+</style>

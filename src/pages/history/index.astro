@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SubscriberChart from '../../components/SubscriberChart.astro';
+import { u } from '../../lib/url';
+import { fmtDate, fmtDateShort, nf } from '../../lib/format';
+import { events, getPost, snapshots, stats } from '../../lib/data';
+const years = [...new Set(events.map((e) => e.event_date.slice(0, 4)))];
+const cats = [...new Set(events.map((e) => e.category))];
+---
+<Base title="История" current="history" description="Интерактивная хронология Клуба Джуди с 28 июня 2020 года: основание, годовщины, команда, конкурсы, оформление и машина времени по снимкам Web Archive.">
+  <PageHead kicker="Летопись клуба" title="История Клуба Джуди" word="HISTORY" crumbs={[['', 'История']]}
+    lead={`${events.length} событий с 2020 года. Дата события указана отдельно от даты публикации-источника; каждая карточка ведёт к архивным записям.`}>
+    <div class="btn-row" style="margin-top:22px"><a class="btn btn--yellow" href={u('/history/time-machine/')}>Машина времени</a><a class="btn btn--ghost" href="#timeline">К хронологии</a></div>
+  </PageHead>
+
+  <section class="section section--tight">
+    <div class="container tm-teaser reveal">
+      <div>
+        <p class="kicker">Подраздел</p>
+        <h2>Машина времени: как менялся Клуб Джуди</h2>
+        <p class="muted">Сохранённые копии страницы сообщества из Web Archive за 2021, 2022 и 2024 годы: оформление, описание, меню и число подписчиков на каждую дату.</p>
+        <div class="tm-teaser__thumbs">
+          {snapshots.map((s) => (
+            <a href={u(`/history/time-machine/#snap-${s.id}`)}><img src={u(s.image.thumb)} alt={`Снимок ${fmtDateShort(s.date)}`} loading="lazy" width="480" height={Math.round(480 * s.image.height / s.image.width)} /><span class="mono">{s.year}</span></a>
+          ))}
+        </div>
+      </div>
+      <div class="panel"><SubscriberChart compact /></div>
+    </div>
+  </section>
+
+  <section class="section" id="timeline" aria-labelledby="tl-title">
+    <div class="container">
+      <h2 id="tl-title" class="sr-only">Хронология</h2>
+      <div class="tl-filters panel" data-tl-filters>
+        <div class="tl-filters__row" role="group" aria-label="Фильтр по годам">
+          <span class="mono dim">Год:</span>
+          <button type="button" class="tl-btn" aria-pressed="true" data-year="all">Все</button>
+          {years.map((y) => <button type="button" class="tl-btn" aria-pressed="false" data-year={y}>{y}</button>)}
+        </div>
+        <div class="tl-filters__row" role="group" aria-label="Фильтр по категориям">
+          <span class="mono dim">Тема:</span>
+          <button type="button" class="tl-btn tl-btn--cat" aria-pressed="true" data-cat="all">Все</button>
+          {cats.map((c) => <button type="button" class="tl-btn tl-btn--cat" aria-pressed="false" data-cat={c}>{c}</button>)}
+          <label class="tl-feat"><input type="checkbox" data-featured /> только ключевые</label>
+        </div>
+        <p class="mono dim tl-count" aria-live="polite" data-tl-count>Показано событий: {events.length}</p>
+      </div>
+
+      <ol class="timeline" data-timeline>
+        {years.map((y) => (
+          <li class="tl-year" data-year-group={y}>
+            <div class="tl-year__label"><span>{y}</span>{stats.years[y] && <small class="mono">{stats.years[y]} публикаций за год</small>}</div>
+            <ol class="tl-events">
+              {events.filter((e) => e.event_date.startsWith(y)).map((e) => {
+                const src = e.source_posts.map((n) => getPost(n)).filter(Boolean);
+                return (
+                  <li class:list={['tl-ev', e.featured && 'tl-ev--key', e.snapshot && 'tl-ev--snap']} data-year={y} data-cat={e.category} data-featured={e.featured ? '1' : '0'}>
+                    <span class="tl-ev__dot" aria-hidden="true"></span>
+                    <article class="tl-ev__card">
+                      <div class="card__meta"><time datetime={e.event_date}>{fmtDate(e.event_date)}</time><span class="tl-ev__cat">{e.category}</span>{e.featured && <span class="chip chip--yellow">ключевое</span>}</div>
+                      <h3><a href={u(`/history/event/${e.slug}/`)}>{e.title}</a></h3>
+                      <p class="muted">{e.description}</p>
+                      <div class="chips">
+                        {src.map((p) => <a class="chip" href={u(`/archive/post/${p!.archive_number}/`)}>Публикация №{p!.archive_number} · {fmtDateShort(p!.iso)}</a>)}
+                        {e.verified_vk_url && <a class="chip chip--teal" href={e.verified_vk_url} target="_blank" rel="noopener">VK ↗</a>}
+                        {e.snapshot && <a class="chip chip--yellow" href={u(`/history/time-machine/#snap-${e.snapshot}`)}>Снимок страницы</a>}
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+          </li>
+        ))}
+      </ol>
+      <p class="notice notice--teal" style="margin-top:30px"><span>➕</span><span>Новые события добавляются записью в файл <code>src/data/history/events.json</code> (дата события, описание, номера публикаций-источников). Страница события и место в хронологии создаются автоматически.</span></p>
+    </div>
+  </section>
+</Base>
+<script>
+  const box = document.querySelector('[data-tl-filters]');
+  if (box) {
+    let year = 'all', cat = 'all', feat = false;
+    const items = [...document.querySelectorAll<HTMLElement>('.tl-ev')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-year-group]')];
+    const count = document.querySelector('[data-tl-count]')!;
+    const params = new URLSearchParams(location.search);
+    if (params.get('year')) year = params.get('year')!;
+    if (params.get('cat')) cat = params.get('cat')!;
+    function apply() {
+      let n = 0;
+      items.forEach((el) => {
+        const ok = (year === 'all' || el.dataset.year === year) && (cat === 'all' || el.dataset.cat === cat) && (!feat || el.dataset.featured === '1');
+        el.hidden = !ok; if (ok) n++;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('.tl-ev:not([hidden])')));
+      box!.querySelectorAll<HTMLButtonElement>('[data-year]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.year === year)));
+      box!.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+      count.textContent = n ? `Показано событий: ${n}` : 'Нет событий по выбранным фильтрам';
+      const q = new URLSearchParams(); if (year !== 'all') q.set('year', year); if (cat !== 'all') q.set('cat', cat);
+      history.replaceState(null, '', q.toString() ? `?${q}#timeline` : location.pathname);
+    }
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      if (b.dataset.year) year = b.dataset.year; if (b.dataset.cat) cat = b.dataset.cat; apply();
+    });
+    box.querySelector<HTMLInputElement>('[data-featured]')!.addEventListener('change', (e) => { feat = (e.target as HTMLInputElement).checked; apply(); });
+    if (year !== 'all' || cat !== 'all') apply();
+  }
+</script>
+<style>
+  .tm-teaser { display: grid; grid-template-columns: 1fr 1.1fr; gap: 30px; align-items: center; }
+  .tm-teaser__thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .tm-teaser__thumbs a { position: relative; display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .tm-teaser__thumbs img { aspect-ratio: 1; object-fit: cover; object-position: top; transition: transform .4s; }
+  .tm-teaser__thumbs a:hover img { transform: scale(1.06); }
+  .tm-teaser__thumbs span { position: absolute; left: 6px; bottom: 6px; background: rgba(7,6,13,.85); color: var(--yellow); font-size: .75rem; padding: 2px 8px; }
+  .tl-filters { display: grid; gap: 12px; margin-bottom: 40px; position: sticky; top: calc(var(--header-h) + 8px); z-index: 5; background: rgba(13,10,25,.92); }
+  .tl-filters__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tl-btn { background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 6px 12px; border-radius: 6px; font: 600 .88rem var(--font); cursor: pointer; min-height: 36px; }
+  .tl-btn:hover { color: #fff; border-color: var(--teal); }
+  .tl-btn[aria-pressed='true'] { background: var(--teal); color: #05040a; border-color: var(--teal); }
+  .tl-btn--cat[aria-pressed='true'] { background: var(--pink); border-color: var(--pink); }
+  .tl-feat { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; color: var(--yellow); margin-left: auto; cursor: pointer; }
+  .tl-count { margin: 0; font-size: .78rem; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .tl-year { display: grid; grid-template-columns: 160px 1fr; gap: 20px; margin-bottom: 30px; }
+  .tl-year__label { position: sticky; top: calc(var(--header-h) + 150px); align-self: start; }
+  .tl-year__label span { font-family: var(--display); font-weight: 900; font-size: 2.6rem; color: transparent; -webkit-text-stroke: 1.5px var(--teal); display: block; line-height: 1; }
+  .tl-year__label small { color: var(--dim); font-size: .72rem; }
+  .tl-events { list-style: none; margin: 0; padding: 0 0 0 26px; border-left: 2px solid rgba(154,107,255,.35); display: grid; gap: 16px; }
+  .tl-ev { position: relative; }
+  .tl-ev__dot { position: absolute; left: -34px; top: 22px; width: 14px; height: 14px; background: var(--bg); border: 2px solid var(--purple); transform: rotate(45deg); }
+  .tl-ev--key .tl-ev__dot { border-color: var(--pink); background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+  .tl-ev--snap .tl-ev__dot { border-color: var(--yellow); background: var(--yellow); }
+  .tl-ev__card { padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s; }
+  .tl-ev__card:hover { border-color: rgba(29,242,217,.45); }
+  .tl-ev--snap .tl-ev__card { border-color: rgba(252,238,75,.3); }
+  .tl-ev__card h3 { margin: 6px 0 6px; font-size: 1.15rem; }
+  .tl-ev__card h3 a { color: #fff; text-decoration: none; }
+  .tl-ev__card h3 a:hover { color: var(--teal); }
+  .tl-ev__card p { margin-bottom: 10px; font-size: .95rem; }
+  .tl-ev__cat { color: var(--pink); }
+  @media (max-width: 860px) { .tm-teaser { grid-template-columns: 1fr; } .tl-year { grid-template-columns: 1fr; gap: 10px; } .tl-year__label { position: static; } .tl-filters { position: static; } .tl-feat { margin-left: 0; } }
+</style>

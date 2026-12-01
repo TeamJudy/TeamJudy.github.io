@@ -1,0 +1,58 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { u } from '../../../lib/url';
+import { fmtDate, fmtUtc, fmtDateShort } from '../../../lib/format';
+import { events, getPost, snapshots, type HistEvent } from '../../../lib/data';
+export function getStaticPaths() {
+  return events.map((ev, i) => ({ params: { slug: ev.slug }, props: { ev, prev: events[i - 1] ?? null, next: events[i + 1] ?? null } }));
+}
+const { ev, prev, next } = Astro.props as { ev: HistEvent; prev: HistEvent | null; next: HistEvent | null };
+const src = ev.source_posts.map((n) => getPost(n)!).filter(Boolean);
+const snap = ev.snapshot ? snapshots.find((s) => s.id === ev.snapshot) : null;
+const relatedSnaps = snapshots.filter((s) => s.related_events.includes(ev.slug));
+---
+<Base title={`${ev.title} (${fmtDateShort(ev.event_date)})`} current="history" description={ev.description}>
+  <PageHead kicker={`${fmtDate(ev.event_date)} · ${ev.category}`} title={ev.title} word={ev.event_date.slice(0, 4)} crumbs={[['/history/', 'История'], ['', ev.title]]} lead={ev.description} />
+  <section class="section section--tight">
+    <div class="container ev-grid">
+      <div>
+        <div class="panel">
+          <dl class="table-like">
+            <dt>Дата события</dt><dd><time datetime={ev.event_date}>{fmtDate(ev.event_date)}</time></dd>
+            {src.map((p) => (<><dt>Публикация-источник</dt><dd><a href={u(`/archive/post/${p.archive_number}/`)}>№{p.archive_number}</a>, опубликована {fmtUtc(p.iso)}</dd></>))}
+            <dt>Категория</dt><dd>{ev.category}</dd>
+            <dt>Ссылка VK</dt><dd>{ev.verified_vk_url ? <a href={ev.verified_vk_url} target="_blank" rel="noopener">{ev.verified_vk_url}</a> : <span class="dim">достоверная ссылка на запись не установлена</span>}</dd>
+            {snap && (<><dt>Архивный снимок</dt><dd><a href={snap.archive_url} target="_blank" rel="noopener">Открыть в Web Archive</a></dd></>)}
+          </dl>
+          {ev.note && <p class="notice" style="margin-top:18px"><strong>Примечание.</strong> {ev.note}</p>}
+        </div>
+        {src.length > 0 && (<><h2 class="h-sub">Публикации-источники</h2><div class="grid">{src.map((p) => <PostCard post={p} len={400} />)}</div></>)}
+      </div>
+      <aside>
+        {snap && (
+          <a class="snap-card" href={u(`/history/time-machine/#snap-${snap.id}`)}>
+            <img src={u(snap.image.thumb)} alt={`Страница клуба в Web Archive, ${fmtDate(snap.date)}`} width="480" height={Math.round(480 * snap.image.height / snap.image.width)} loading="lazy" />
+            <span>Смотреть в машине времени →</span>
+          </a>
+        )}
+        {relatedSnaps.length > 0 && (<div class="panel"><p class="kicker">Как выглядел клуб рядом с этой датой</p>{relatedSnaps.map((s) => <a class="snap-card" href={u(`/history/time-machine/#snap-${s.id}`)}><img src={u(s.image.thumb)} alt={`Снимок ${fmtDateShort(s.date)}`} loading="lazy" width="480" height={Math.round(480 * s.image.height / s.image.width)} /><span>Снимок {fmtDateShort(s.date)}</span></a>)}</div>)}
+      </aside>
+    </div>
+    <div class="container ev-nav">
+      {prev ? <a class="card" href={u(`/history/event/${prev.slug}/`)}><span class="card__meta">← {fmtDate(prev.event_date)}</span><span class="card__title">{prev.title}</span></a> : <span></span>}
+      {next ? <a class="card ev-nav__next" href={u(`/history/event/${next.slug}/`)}><span class="card__meta">{fmtDate(next.event_date)} →</span><span class="card__title">{next.title}</span></a> : <span></span>}
+    </div>
+  </section>
+</Base>
+<style>
+  .ev-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 30px; align-items: start; }
+  .h-sub { font-size: 1.3rem; margin: 34px 0 16px; }
+  .snap-card { display: block; margin: 10px 0; text-decoration: none; }
+  .snap-card img { border: 1px solid rgba(252,238,75,.35); border-radius: 8px; max-height: 340px; width: 100%; object-fit: cover; object-position: top; }
+  .snap-card span { display: block; margin-top: 6px; color: var(--yellow); font-size: .9rem; }
+  .ev-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 50px; }
+  .ev-nav__next { text-align: right; align-items: flex-end; }
+  @media (max-width: 860px) { .ev-grid, .ev-nav { grid-template-columns: 1fr; } }
+</style>

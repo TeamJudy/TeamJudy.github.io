@@ -1,0 +1,17 @@
+{
+  "note": "Структура фотоархива. Фотографии VK пока не импортированы. Импорт: npm run import-gallery -- <путь к manifest.json> (см. docs/GALLERY_IMPORT.md).",
+  "categories": [
+    { "id": "history", "label": "История клуба" },
+    { "id": "design", "label": "Оформление" },
+    { "id": "art", "label": "Арты" },
+    { "id": "screenshots", "label": "Скриншоты" },
+    { "id": "cosplay", "label": "Косплей" },
+    { "id": "events", "label": "Конкурсы и события" }
+  ],
+  "albums": [
+    { "slug": "web-archive", "title": "Страница клуба в Web Archive", "category": "history", "status": "ready", "description": "Сохранённые копии страницы сообщества 2021, 2022 и 2024 годов." },
+    { "slug": "site-design", "title": "Оформление сайта TEAM JUDY", "category": "design", "status": "ready", "description": "Графика, подготовленная для главной страницы сайта в 2026 году. Не является историческим материалом клуба." },
+    { "slug": "vk-photos", "title": "Фотоальбомы сообщества VK", "category": "art", "status": "awaiting-import", "description": "Фотоархив VK (по снимку 2024 года — около 1,2 тыс. фото) будет подключён после выгрузки и проверки прав." },
+    { "slug": "contest-2023", "title": "Конкурс скриншотов 2023", "category": "events", "status": "awaiting-import", "description": "Работы призёров — после согласия авторов." }
+  ]
+}

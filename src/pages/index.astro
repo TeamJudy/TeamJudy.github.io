@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PostCard from '../components/PostCard.astro';
+import EventCard from '../components/EventCard.astro';
+import { u } from '../lib/url';
+import { fmtDate, fmtDateShort, nf } from '../lib/format';
+import { events, postsByDate, rubrics, stats, news, creative, site, subscribers, snapshots } from '../lib/data';
+
+const featured = events.filter((e) => e.featured && !e.snapshot).slice(-6).reverse();
+const latestPosts = postsByDate.slice(0, 3);
+const latestNews = news.items.slice(0, 3);
+const topRubrics = rubrics.filter((r) => !r.adult && stats.rubrics[r.slug]).sort((a, b) => stats.rubrics[b.slug] - stats.rubrics[a.slug]).slice(0, 8);
+const works = creative.works.slice(0, 3);
+const path = [
+  { y: 2020, t: 'Основание клуба 28 июня, беседа, первые рубрики', e: '2020-06-28-otkrytie-kluba' },
+  { y: 2021, t: 'Первая годовщина, 810 публикаций за год — самый активный год', e: '2021-06-28-pervaya-godovshchina' },
+  { y: 2022, t: 'Новая команда, обновление оформления, тысячная публикация', e: '2022-01-21-tysyachnaya-publikaciya' },
+  { y: 2023, t: 'Первый конкурс скриншотов, литература и гайды 23rd', e: '2023-03-11-pervyj-konkurs-skrinshotov' },
+  { y: 2024, t: 'Тёмное оформление, 1669 подписчиков, четвёртая годовщина', e: '2024-06-28-chetvertaya-godovshchina' },
+  { y: 2025, t: 'Пять лет вместе', e: '2025-06-29-pyataya-godovshchina' },
+  { y: 2026, t: 'Шесть лет и новый сайт TEAM JUDY', e: '2026-06-28-shestaya-godovshchina' },
+];
+const sections = [
+  ['/about/', 'О клубе', 'Как появился клуб, миссия и характер'],
+  ['/history/', 'История', 'Интерактивная хронология с 2020 года'],
+  ['/archive/', 'Архив', `${nf(stats.total)} публикаций с поиском`],
+  ['/gallery/', 'Галерея', 'Каталог изображений и снимков'],
+  ['/creativity/', 'Творчество', 'Арты, литература, видео, конкурсы'],
+  ['/team/', 'Наша команда', 'Люди, которые делают клуб'],
+  ['/news/', 'Новости', 'Анонсы и жизнь клуба сегодня'],
+  ['/community/', 'Сообщество', 'VK, беседа и участие'],
+];
+const lastPoint = subscribers.points.at(-1)!;
+const jsonld = { '@context': 'https://schema.org', '@type': 'Organization', name: 'TEAM JUDY | Клуб Джуди | Cyberpunk 2077', url: Astro.site?.href, foundingDate: '2020-06-28', sameAs: [site.vk] };
+---
+<Base current="home" bodyClass="is-home" jsonld={jsonld}>
+  <Hero />
+
+  <section class="section" id="club">
+    <div class="container intro">
+      <div class="reveal">
+        <p class="kicker">Клуб Джуди · Cyberpunk 2077</p>
+        <h2>Живой клуб поклонников Джуди Альварес <span class="grad-text">с 2020 года</span></h2>
+        <p class="lead">Клуб появился 28 июня 2020 года — через несколько дней после первого появления Джуди в трейлерах и задолго до выхода игры. С тех пор это место для артов, скриншотов, историй, общения и людей, которые нашли друг друга.</p>
+        <div class="btn-row"><a class="btn btn--ghost" href={u('/about/')}>О клубе</a><a class="btn btn--ghost" href={u('/team/')}>Команда</a></div>
+      </div>
+      <div class="intro__stats reveal">
+        <div class="stat"><div class="stat__value">2020</div><div class="stat__label">основан 28.06 — до релиза игры</div></div>
+        <div class="stat stat--pink"><div class="stat__value">{nf(stats.total)}</div><div class="stat__label">публикаций в архиве сайта</div></div>
+        <div class="stat stat--purple"><div class="stat__value">{nf(lastPoint.value)}</div><div class="stat__label">подписчиков на снимке Web Archive {fmtDateShort(lastPoint.date)}</div></div>
+        <div class="stat"><div class="stat__value">№1</div><div class="stat__label">первое сообщество Джуди в России и СНГ</div></div>
+        <div class="stat stat--pink"><div class="stat__value">{rubrics.filter((r) => r.group !== 'other').length}</div><div class="stat__label">рубрик в каталоге 2022 года</div></div>
+        <div class="stat stat--purple"><div class="stat__value">6</div><div class="stat__label">годовщин отмечено публикациями</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section path-sec" aria-labelledby="path-title">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div><p class="kicker">Хронология</p><h2 id="path-title">Наш путь с 2020 года</h2></div>
+        <a class="btn btn--ghost btn--sm" href={u('/history/')}>Полная хронология</a>
+      </div>
+      <ol class="path reveal">
+        {path.map((p) => (
+          <li><a href={u(`/history/event/${p.e}/`)}><span class="path__year">{p.y}</span><span class="path__text">{p.t}</span>{stats.years[p.y] && <span class="path__count mono">{stats.years[p.y]} публ.</span>}</a></li>
+        ))}
+      </ol>
+      <div class="snap-strip reveal">
+        {snapshots.map((s) => (
+          <a class="snap-strip__item" href={u(`/history/time-machine/#snap-${s.id}`)}>
+            <img src={u(s.image.thumb)} alt={`Страница клуба в Web Archive, ${fmtDate(s.date)}`} loading="lazy" width="480" height={Math.round(480 * s.image.height / s.image.width)} />
+            <span class="mono">{fmtDateShort(s.date)} · {nf(s.stats[0].value)} подписчиков</span>
+          </a>
+        ))}
+        <a class="snap-strip__cta" href={u('/history/time-machine/')}><span class="kicker">Машина времени</span><strong>Как менялся Клуб Джуди</strong><span class="muted">Снимки страницы 2021, 2022 и 2024 годов</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="news-title">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="kicker">Сейчас</p><h2 id="news-title">Последние новости клуба</h2></div><a class="btn btn--ghost btn--sm" href={u('/news/')}>Все новости</a></div>
+      <div class="grid grid-3">
+        {latestNews.map((n) => (
+          <a class="card reveal" href={u(`/news/${n.slug}/`)}>
+            <div class="card__meta"><time datetime={n.date}>{fmtDate(n.date)}</time><span style="color:var(--pink)">{n.type}</span></div>
+            <h3 class="card__title">{n.title}</h3><p class="card__text">{n.text}</p>
+          </a>
+        ))}
+      </div>
+      <h3 class="sub-h reveal">Свежие публикации из архива</h3>
+      <div class="grid grid-3">{latestPosts.map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="events-title">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="kicker">Летопись</p><h2 id="events-title">Избранные исторические события</h2></div><a class="btn btn--ghost btn--sm" href={u('/history/')}>Хронология</a></div>
+      <div class="grid grid-3">{featured.map((e) => <div class="reveal"><EventCard ev={e} /></div>)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rub-title">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="kicker">Рубрики и материалы</p><h2 id="rub-title">Популярные рубрики</h2></div><a class="btn btn--ghost btn--sm" href={u('/archive/rubrics/')}>Все рубрики</a></div>
+      <div class="grid grid-4">
+        {topRubrics.map((r) => (
+          <a class="card rubric-card reveal" href={u(`/archive/rubric/${r.slug}/`)}>
+            <span class="rubric-card__emoji" aria-hidden="true">{r.emoji}</span>
+            <h3 class="card__title">#{r.tag}</h3>
+            <p class="card__text">{r.description}</p>
+            <span class="mono dim">{nf(stats.rubrics[r.slug])} публикаций</span>
+          </a>
+        ))}
+      </div>
+      <h3 class="sub-h reveal">Творчество клуба</h3>
+      <div class="grid grid-3">
+        {works.map((w) => (
+          <a class="card card--pink reveal" href={u(`/creativity/${w.slug}/`)}>
+            <div class="card__meta"><span>{w.type}</span><span>{w.period}</span></div>
+            <h3 class="card__title">{w.title}</h3><p class="card__text">{w.description}</p><span class="mono dim">{w.author_display}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="nav-title">
+    <div class="container">
+      <div class="sec-head reveal"><div><p class="kicker">Разделы</p><h2 id="nav-title">Исследуйте TEAM JUDY</h2></div></div>
+      <div class="grid grid-4">
+        {sections.map(([h, t, d], i) => (
+          <a class="card nav-card reveal" href={u(h)}><span class="mono nav-card__n">0{i + 1}</span><h3 class="card__title">{t}</h3><p class="card__text">{d}</p></a>
+        ))}
+      </div>
+      <div class="vk-cta reveal">
+        <div><p class="kicker">Клуб живёт во ВКонтакте</p><h2>Присоединяйтесь к Клубу Джуди</h2><p class="muted">Публикации, рубрики, беседа и творчество подписчиков — в сообществе VK.</p></div>
+        <div class="btn-row"><a class="btn btn--pink" href={site.vk} target="_blank" rel="noopener">Наш VK</a><a class="btn btn--ghost" href={u('/community/')}>Как участвовать</a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
+  .intro__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+  .sec-head h2 { margin: 0; }
+  .sub-h { margin: 44px 0 18px; font-size: 1.15rem; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; font-weight: 400; }
+  .path { list-style: none; padding: 0; margin: 0 0 34px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; position: relative; }
+  .path::before { content: ''; position: absolute; left: 0; right: 0; top: 23px; height: 2px; background: linear-gradient(90deg, var(--teal), var(--purple), var(--pink)); box-shadow: 0 0 12px rgba(255,63,174,.5); }
+  .path li a { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 0 0; text-decoration: none; color: inherit; }
+  .path__year { font-family: var(--display); font-weight: 900; font-size: 1.05rem; color: #fff; background: var(--bg); align-self: flex-start; padding: 10px 12px; border: 1px solid var(--line); position: relative; z-index: 1; transition: border-color .2s, color .2s; }
+  .path li a:hover .path__year { border-color: var(--pink); color: var(--pink); }
+  .path__text { font-size: .9rem; color: var(--muted); }
+  .path__count { font-size: .72rem; color: var(--teal); }
+  .snap-strip { display: grid; grid-template-columns: repeat(3, 1fr) 1.2fr; gap: 14px; }
+  .snap-strip__item { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--muted); font-size: .76rem; }
+  .snap-strip__item img { aspect-ratio: 16/10; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 8px; transition: border-color .2s, transform .3s; filter: saturate(.85); }
+  .snap-strip__item:hover img { border-color: var(--yellow); transform: translateY(-3px); filter: none; }
+  .snap-strip__cta { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 20px; border: 1px dashed rgba(252,238,75,.4); border-radius: 10px; text-decoration: none; color: #fff; background: rgba(252,238,75,.04); }
+  .snap-strip__cta strong { font-size: 1.2rem; }
+  .rubric-card__emoji { font-size: 1.8rem; }
+  .nav-card__n { color: var(--pink); font-size: .8rem; }
+  .vk-cta { margin-top: 60px; display: flex; justify-content: space-between; align-items: center; gap: 30px; flex-wrap: wrap; padding: clamp(26px, 4vw, 48px);
+    background: linear-gradient(120deg, rgba(255,63,174,.16), rgba(154,107,255,.12) 50%, rgba(29,242,217,.1)); border: 1px solid var(--line-2);
+    clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); }
+  .vk-cta h2 { margin-bottom: 8px; }
+  @media (max-width: 980px) { .intro { grid-template-columns: 1fr; } .path { grid-template-columns: 1fr; gap: 14px; } .path::before { left: 23px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+    .path li a { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px 14px; } .snap-strip { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .intro__stats { grid-template-columns: 1fr 1fr; gap: 10px; } .stat { padding: 14px; } }
+</style>

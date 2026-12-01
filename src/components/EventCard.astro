@@ -1,0 +1,16 @@
+---
+import { u } from '../lib/url';
+import { fmtDate } from '../lib/format';
+import type { HistEvent } from '../lib/data';
+const { ev } = Astro.props as { ev: HistEvent };
+---
+<a class:list={['card', 'event-card', ev.snapshot && 'event-card--snap']} href={u(`/history/event/${ev.slug}/`)}>
+  <div class="card__meta"><time datetime={ev.event_date}>{fmtDate(ev.event_date)}</time><span class="event-card__cat">{ev.category}</span></div>
+  <h3 class="card__title">{ev.title}</h3>
+  <p class="card__text">{ev.description}</p>
+</a>
+<style>
+  .event-card__cat { color: var(--pink); }
+  .event-card--snap { border-color: rgba(252,238,75,.35); }
+  .event-card--snap .event-card__cat { color: var(--yellow); }
+</style>

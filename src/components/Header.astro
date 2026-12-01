@@ -1,0 +1,86 @@
+---
+import { u } from '../lib/url';
+import site from '../data/site.json';
+const { current = '' } = Astro.props as { current?: string };
+const nav = [
+  { href: '/', label: 'Главная', key: 'home' },
+  { href: '/about/', label: 'О клубе', key: 'about' },
+  { href: '/history/', label: 'История', key: 'history' },
+  { href: '/archive/', label: 'Архив', key: 'archive' },
+  { href: '/gallery/', label: 'Галерея', key: 'gallery' },
+  { href: '/creativity/', label: 'Творчество', key: 'creativity' },
+  { href: '/team/', label: 'Команда', key: 'team' },
+  { href: '/news/', label: 'Новости', key: 'news' },
+  { href: '/community/', label: 'Сообщество', key: 'community' },
+];
+---
+<header class="site-header" data-header>
+  <div class="site-header__inner">
+    <a class="logo" href={u('/')} aria-label="TEAM JUDY — на главную">
+      <span class="logo__mark" aria-hidden="true">TJ</span>
+      <span class="logo__text">TEAM <b>JUDY</b></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="sr-only">Меню</span><span class="nav-toggle__bars" aria-hidden="true"></span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Основная навигация" data-nav>
+      <ul>
+        {nav.map((n) => (
+          <li><a href={u(n.href)} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <a class="btn btn--pink btn--sm site-nav__vk" href={site.vk} target="_blank" rel="noopener">VK</a>
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.querySelector('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = document.querySelector('[data-nav]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    nav?.classList.toggle('is-open', open);
+    document.body.classList.toggle('nav-open', open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav?.classList.contains('is-open')) { toggle?.click(); toggle?.focus(); }
+  });
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+<style>
+  .site-header { position: fixed; inset: 0 0 auto 0; z-index: 900; height: var(--header-h); transition: background .3s, border-color .3s, backdrop-filter .3s; border-bottom: 1px solid transparent; }
+  .site-header.is-scrolled, :global(body:not(.is-home)) .site-header { background: rgba(7, 6, 13, .82); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+  .site-header__inner { width: min(1400px, 100% - 32px); margin-inline: auto; height: 100%; display: flex; align-items: center; gap: 24px; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; flex-shrink: 0; }
+  .logo__mark { font-family: var(--display); font-weight: 900; font-size: .9rem; width: 40px; height: 40px; display: grid; place-items: center; color: #05040a;
+    background: linear-gradient(135deg, var(--teal), var(--pink)); clip-path: polygon(0 0, 75% 0, 100% 25%, 100% 100%, 25% 100%, 0 75%); }
+  .logo__text { font-family: var(--display); font-weight: 700; letter-spacing: .14em; font-size: 1rem; }
+  .logo__text b { color: var(--pink); font-weight: 900; }
+  .site-nav { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .site-nav ul { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; }
+  .site-nav ul a { display: block; padding: 8px 11px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .92rem; border-radius: 6px; position: relative; }
+  .site-nav ul a:hover { color: #fff; background: rgba(255,255,255,.04); }
+  .site-nav ul a[aria-current='page'] { color: #fff; }
+  .site-nav ul a[aria-current='page']::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 2px; height: 2px; background: linear-gradient(90deg, var(--teal), var(--pink)); box-shadow: 0 0 10px var(--pink); }
+  .nav-toggle { display: none; margin-left: auto; width: 46px; height: 46px; background: transparent; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; position: relative; }
+  .nav-toggle__bars, .nav-toggle__bars::before, .nav-toggle__bars::after { position: absolute; left: 12px; right: 12px; height: 2px; background: var(--teal); transition: transform .25s, opacity .25s; content: ''; }
+  .nav-toggle__bars { top: 50%; }
+  .nav-toggle__bars::before { top: -7px; left: 0; right: 0; }
+  .nav-toggle__bars::after { top: 7px; left: 0; right: 0; background: var(--pink); }
+  .nav-toggle[aria-expanded='true'] .nav-toggle__bars { background: transparent; }
+  .nav-toggle[aria-expanded='true'] .nav-toggle__bars::before { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle[aria-expanded='true'] .nav-toggle__bars::after { transform: translateY(-7px) rotate(-45deg); }
+  @media (max-width: 1180px) {
+    .nav-toggle { display: block; }
+    .site-nav { position: fixed; inset: var(--header-h) 0 0 0; flex-direction: column; align-items: stretch; gap: 20px; padding: 24px 20px 40px;
+      background: rgba(7, 6, 13, .97); backdrop-filter: blur(16px); transform: translateX(100%); visibility: hidden; transition: transform .3s ease, visibility .3s; overflow-y: auto; }
+    .site-nav.is-open { transform: none; visibility: visible; }
+    .site-nav ul { flex-direction: column; gap: 4px; }
+    .site-nav ul a { font-size: 1.2rem; padding: 14px 12px; border-bottom: 1px solid var(--line); border-radius: 0; }
+    .site-nav ul a[aria-current='page']::after { left: 0; right: auto; width: 3px; top: 10px; bottom: 10px; height: auto; }
+    .site-nav__vk { align-self: flex-start; }
+  }
+  :global(body.nav-open) { overflow: hidden; }
+</style>

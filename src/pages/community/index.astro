@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { u } from '../../lib/url';
+import { fmtDate } from '../../lib/format';
+import { community, site } from '../../lib/data';
+const nav = [['/about/', 'О клубе'], ['/history/', 'История'], ['/archive/', 'Архив'], ['/gallery/', 'Галерея'], ['/creativity/', 'Творчество'], ['/team/', 'Команда'], ['/news/', 'Новости']];
+---
+<Base title="Сообщество" current="community" description="Клуб Джуди сегодня: сообщество VK, клубная беседа и как участвовать в жизни клуба.">
+  <PageHead kicker="Действующий клуб" title="Сообщество" word="JOIN" crumbs={[['', 'Сообщество']]} lead="Клуб Джуди продолжает жить во ВКонтакте: публикации, рубрики, творчество подписчиков и клубная беседа, которая существует с июля 2020 года." />
+  <section class="section section--tight">
+    <div class="container c-grid">
+      <a class="c-big c-big--vk" href={community.vk} target="_blank" rel="noopener">
+        <span class="kicker">ВКонтакте</span><strong>Клуб Джуди | Cyberpunk 2077</strong><span>vk.ru/teamjudy ↗</span>
+      </a>
+      <div class="c-big c-big--chat">
+        <span class="kicker">Клубная беседа</span><strong>Общение поклонников Джуди</strong>
+        <p>{community.chat.note}</p>
+        <a class="btn btn--pink" href={community.chat.url} target="_blank" rel="noopener">Присоединиться к беседе</a>
+        <span class="dim mono" style="font-size:.75rem">Источник ссылки: <a href={u(`/archive/post/${community.chat.source_post}/`)}>публикация №{community.chat.source_post} от {fmtDate(community.chat.source_date)}</a></span>
+      </div>
+    </div>
+  </section>
+  <section class="section section--tight">
+    <div class="container">
+      <h2>Как участвовать</h2>
+      <div class="grid grid-2">
+        {community.ways.map((w: any, i: number) => (
+          <div class="card"><span class="mono" style="color:var(--pink)">0{i + 1}</span><h3 class="card__title">{w.title}</h3><p class="card__text">{w.text}</p>
+            {w.url && <a href={w.url} target="_blank" rel="noopener">Перейти ↗</a>}{w.rubric && <a href={u(`/archive/rubric/${w.rubric}/`)}>Примеры в архиве →</a>}</div>
+        ))}
+      </div>
+      <div class="panel" style="margin-top:30px">
+        <p class="kicker">Правила хорошего тона</p>
+        <ul class="muted" style="margin:0;padding-left:18px">
+          <li>Указывайте автора работы и ссылку на оригинал, если публикуете чужое творчество.</li>
+          <li>Материалы 18+ — только в соответствующих рубриках.</li>
+          <li>Клуб — независимое фан-сообщество; официальные новости игры публикует CD PROJEKT RED.</li>
+        </ul>
+      </div>
+      <h2 style="margin-top:50px">Разделы сайта</h2>
+      <div class="chips">{nav.map(([h, l]) => <a class="chip chip--teal" href={u(h)}>{l}</a>)}<a class="chip chip--pink" href={site.founderPortfolio} target="_blank" rel="noopener">Портфолио основателя ↗</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .c-big { display: flex; flex-direction: column; gap: 10px; padding: clamp(24px, 4vw, 44px); min-height: 260px; justify-content: flex-end; text-decoration: none; color: #fff; border: 1px solid var(--line);
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); }
+  .c-big strong { font-size: clamp(1.4rem, 3vw, 2.1rem); line-height: 1.15; }
+  .c-big--vk { background: linear-gradient(135deg, rgba(29,242,217,.18), rgba(154,107,255,.2)); transition: filter .2s; }
+  .c-big--vk:hover { filter: brightness(1.2); color: #fff; }
+  .c-big--vk > span:last-child { color: var(--teal); font-family: var(--mono); }
+  .c-big--chat { background: linear-gradient(135deg, rgba(255,63,174,.16), rgba(154,107,255,.14)); }
+  .c-big--chat p { color: var(--muted); margin: 0; }
+  .c-big--chat .btn { align-self: flex-start; }
+  @media (max-width: 760px) { .c-grid { grid-template-columns: 1fr; } }
+</style>

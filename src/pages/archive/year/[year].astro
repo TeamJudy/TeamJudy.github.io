@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import PostList from '../../../components/PostList.astro';
+import { u } from '../../../lib/url';
+import { posts, years, stats, events } from '../../../lib/data';
+export function getStaticPaths() { return years.map((y) => ({ params: { year: String(y) } })); }
+const { year } = Astro.params as { year: string };
+const list = posts.filter((p) => String(p.year) === year).sort((a, b) => a.iso.localeCompare(b.iso));
+const evs = events.filter((e) => e.event_date.startsWith(year));
+---
+<Base title={`Архив ${year}`} current="archive" description={`Все ${list.length} публикаций Клуба Джуди за ${year} год.`}>
+  <PageHead kicker="Архив по годам" title={`${year} год`} word={year} crumbs={[['/archive/', 'Архив'], ['', year]]} lead={`${list.length} публикаций в хронологическом порядке. Событий хронологии за год: ${evs.length}.`}>
+    <div class="chips" style="margin-top:18px">{years.map((y) => <a class:list={['chip', String(y) === year ? 'chip--pink' : 'chip--teal']} href={u(`/archive/year/${y}/`)} aria-current={String(y) === year ? 'page' : undefined}>{y}: {stats.years[y]}</a>)}</div>
+    <div class="btn-row" style="margin-top:18px"><a class="btn btn--sm" href={u(`/archive/?year=${year}`)}>Искать в {year}</a><a class="btn btn--ghost btn--sm" href={u(`/history/?year=${year}#timeline`)}>События {year}</a></div>
+  </PageHead>
+  <section class="section section--tight"><div class="container"><PostList posts={list} /></div></section>
+</Base>

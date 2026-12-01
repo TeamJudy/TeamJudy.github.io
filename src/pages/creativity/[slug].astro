@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import { u } from '../../lib/url';
+import { creative, getPost, team } from '../../lib/data';
+export function getStaticPaths() { return creative.works.map((w) => ({ params: { slug: w.slug }, props: { w } })); }
+const { w } = Astro.props as { w: (typeof creative.works)[number] };
+const posts = w.posts.map((n) => getPost(n)!).filter(Boolean);
+const member = w.author ? team.members.find((m) => m.slug === w.author) : null;
+const section = creative.sections.find((s) => s.id === w.section);
+---
+<Base title={w.title.replace(/[«»]/g, '')} current="creativity" description={w.description}>
+  <PageHead kicker={`${w.type} · ${w.period}`} title={w.title} word="WORK" crumbs={[['/creativity/', 'Творчество'], ['', w.title]]} lead={w.description} />
+  <section class="section section--tight">
+    <div class="container cw">
+      <div>
+        <h2 class="cw-h">Публикации в архиве</h2>
+        <div class="grid">{posts.map((p) => <PostCard post={p} len={320} />)}</div>
+      </div>
+      <aside class="panel">
+        <dl class="table-like">
+          <dt>Автор</dt><dd>{member ? <a href={u(`/authors/${member.slug}/`)}>{w.author_display}</a> : w.author_display}</dd>
+          <dt>Тип</dt><dd>{w.type}</dd>
+          <dt>Раздел</dt><dd><a href={u(`/creativity/#${w.section}`)}>{section?.title}</a></dd>
+          <dt>Период</dt><dd>{w.period}</dd>
+        </dl>
+        {w.external.length > 0 && (<div class="btn-row" style="margin-top:18px">{w.external.map((e) => <a class="btn btn--sm btn--ghost" href={e.url} target="_blank" rel="noopener">{e.label} ↗</a>)}</div>)}
+        <p class="dim" style="font-size:.85rem;margin-top:16px">Текст произведения принадлежит автору и доступен в оригинальной публикации VK. Сайт хранит только описание и ссылки.</p>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>.cw { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start; } .cw-h { font-size: 1.2rem; } @media (max-width: 860px) { .cw { grid-template-columns: 1fr; } }</style>

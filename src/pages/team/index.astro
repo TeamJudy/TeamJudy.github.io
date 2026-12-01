@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { u } from '../../lib/url';
+import { fmtDate } from '../../lib/format';
+import { team } from '../../lib/data';
+const groups = [
+  { id: 'founder', title: 'Основатель' },
+  { id: 'admins', title: 'Администраторы и редакторы' },
+  { id: 'creators', title: 'Контент-мейкеры и авторы' },
+];
+const src = (f: any) => f.post ? u(`/archive/post/${f.post}/`) : f.snapshot ? u(`/history/time-machine/#snap-${f.snapshot}`) : f.url;
+---
+<Base title="Наша команда" current="team" description="Команда Клуба Джуди: основатель, участники команды, контент-мейкеры и авторы, история изменений команды и участники, внёсшие значительный вклад. Только подтверждённые сведения.">
+  <PageHead kicker="Люди клуба" title="Наша команда" word="TEAM" crumbs={[['', 'Команда']]} lead="Люди, которые делают Клуб Джуди. Здесь только сведения, подтверждённые публикациями архива или снимками страницы; каждая строка ссылается на источник." />
+  <section class="section section--tight">
+    <div class="container">
+      {groups.map((g) => {
+        const ms = team.members.filter((m) => m.group === g.id);
+        return (
+          <section class="t-group">
+            <h2>{g.title}</h2>
+            {ms.length ? (<div class="grid grid-2">{ms.map((m) => (
+              <article class="member card">
+                <div class="member__head">
+                  <span class="member__avatar" aria-hidden="true">{m.name.replace(/[^A-Za-zА-Яа-яЁё]/g, '').slice(0, 1)}</span>
+                  <div><h3 class="card__title">{m.name}</h3><p class="mono member__role">{m.role} · с {fmtDate(m.since)}</p>{(m as any).alias && <p class="dim" style="font-size:.85rem;margin:0">{(m as any).alias}</p>}</div>
+                </div>
+                <ul class="facts">{m.facts.map((f: any) => <li>{f.text} <a class="src" href={src(f)} target={f.url ? '_blank' : undefined} rel={f.url ? 'noopener' : undefined}>{f.source}</a></li>)}</ul>
+                {m.links.length > 0 && <div class="btn-row">{m.links.map((l) => <a class="btn btn--ghost btn--sm" href={u(l.url)} target={l.url.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a>)}</div>}
+              </article>
+            ))}</div>) : <p class="notice">Сведения пока не добавлены.</p>}
+          </section>
+        );
+      })}
+
+      <section class="t-group">
+        <h2>История изменений команды</h2>
+        <ol class="t-changes">{team.changes.map((c: any) => <li><time class="mono" datetime={c.date}>{fmtDate(c.date)}</time><span>{c.text}</span><a class="src" href={src(c)}>{c.post ? `№${c.post}` : 'снимок'}</a></li>)}</ol>
+      </section>
+
+      <section class="t-group">
+        <h2>Участники, внёсшие значительный вклад</h2>
+        <p class="muted">Имена приводятся так, как они указаны в публичных публикациях клуба.</p>
+        <div class="grid grid-4">{team.contributors.map((c) => <div class="card"><h3 class="card__title">{c.name}</h3><p class="card__text">{c.reason}</p><a class="src" href={u(`/archive/post/${c.post}/`)}>Публикация №{c.post}</a></div>)}</div>
+      </section>
+
+      <p class="notice notice--teal"><span>✎</span><span>{team.note} Данные команды хранятся в <code>src/data/team.json</code>. Чтобы добавить или исправить сведения о себе, напишите в сообщения сообщества VK.</span></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .t-group { margin-bottom: 54px; } .t-group h2 { font-size: 1.5rem; margin-bottom: 18px; }
+  .member__head { display: flex; gap: 16px; align-items: center; }
+  .member__avatar { width: 58px; height: 58px; flex-shrink: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 1.4rem; color: #05040a; background: linear-gradient(135deg, var(--teal), var(--purple), var(--pink)); clip-path: polygon(0 0, 75% 0, 100% 25%, 100% 100%, 25% 100%, 0 75%); }
+  .member__role { color: var(--pink); font-size: .78rem; margin: 2px 0; }
+  .facts { margin: 6px 0; padding-left: 18px; display: grid; gap: 8px; color: #d6d1e8; font-size: .95rem; }
+  .src { font-family: var(--mono); font-size: .72rem; color: var(--teal); white-space: nowrap; }
+  .t-changes { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--purple); }
+  .t-changes li { display: grid; grid-template-columns: 170px 1fr auto; gap: 14px; padding: 12px 0 12px 20px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .t-changes time { color: var(--pink); font-size: .82rem; }
+  @media (max-width: 640px) { .t-changes li { grid-template-columns: 1fr; gap: 2px; } }
+</style>

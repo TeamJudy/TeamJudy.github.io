@@ -1,0 +1,108 @@
+{
+  "note": "Работы описаны по публикациям архива. Тексты и изображения принадлежат авторам; повторное размещение — только с их согласия и с указанием авторства.",
+  "sections": [
+    { "id": "art", "title": "Фан-арт и скриншоты", "rubrics": ["arty", "skrinshoty", "fotoshopy", "modeli", "apskejly", "kosplej", "top-oboev"], "text": "Ежедневные подборки артов, обработанных скриншотов, 3D-моделей и косплея — основа клуба с 2020 года. Каждая публикация хранит указание источника, если оно было в оригинале." },
+    { "id": "literature", "title": "Литература и рассказы", "rubrics": ["fanfiki", "23r07w0"], "text": "Авторские повести, фанфики и миниатюры о Джуди." },
+    { "id": "video", "title": "Видеоматериалы и стримы", "rubrics": ["video-dzhudi", "23rd-video", "strimy"], "text": "Видео о Джуди, короткие ролики по Cyberpunk 2077 и трансляции." },
+    { "id": "guides", "title": "Гайды и статьи", "rubrics": ["23rd-gajdy", "teorii"], "text": "Игровые руководства и размышления о героине." },
+    { "id": "contests", "title": "Конкурсы и интерактивы", "rubrics": ["interaktiv", "oprosy"], "text": "Творческие инициативы с участием подписчиков." }
+  ],
+  "works": [
+    {
+      "slug": "kislotnaya-zhizn",
+      "title": "«Кислотная жизнь»",
+      "type": "Литература",
+      "section": "literature",
+      "author": "misa-eden",
+      "author_display": "Zerotwo (ныне Misa Eden)",
+      "period": "2022",
+      "description": "Социальная драма в сай-фай сеттинге по мотивам Джуди: история наёмницы Джейси. Пролог вышел 16 января 2022 года, затем продолжения; в прощальном посте упомянуты четыре главы.",
+      "posts": [985, 999, 1029, 1150, 1561],
+      "external": [{ "label": "Статья в VK", "url": "https://vk.com/@teamjudy-acid-life-kislotnaya-zhizn" }]
+    },
+    {
+      "slug": "bluz-slomannogo-goroda",
+      "title": "«Блюз сломанного города»",
+      "type": "Литература",
+      "section": "literature",
+      "author": "misa-eden",
+      "author_display": "23rd / Twenty Third (ныне Misa Eden)",
+      "period": "2023",
+      "description": "Анонсировано 8 марта 2023 года (как «Блюз разбитого города»): события спустя несколько месяцев после отъезда из Найт-Сити — Джуди возвращается, чтобы отомстить. В 2024 году клуб называет произведение культовым.",
+      "posts": [1561, 1565, 1570, 1645, 1992],
+      "external": [{ "label": "Статья в VK", "url": "https://vk.com/@teamjudy-bluz-slomannogo-goroda" }]
+    },
+    {
+      "slug": "fanfik-odinnadcat-glav",
+      "title": "Альтернативная история Джуди в одиннадцати главах",
+      "type": "Фанфик",
+      "section": "literature",
+      "author": null,
+      "author_display": "Подписчик клуба (имя в публикации не указано)",
+      "period": "2022",
+      "description": "Законченный фанфик: Джуди собирается осуществить давнюю мечту — уехать из Найт-Сити. Представлен клубом 22 апреля 2022 года.",
+      "posts": [1227],
+      "external": []
+    },
+    {
+      "slug": "dzhudi-v-resident-evil-7",
+      "title": "Джуди в мире Resident Evil 7",
+      "type": "Рассказ",
+      "section": "literature",
+      "author": null,
+      "author_display": "Команда клуба",
+      "period": "2023",
+      "description": "Небольшое повествование-предположение о том, что было бы, окажись Джуди в мире Resident Evil 7.",
+      "posts": [1599],
+      "external": []
+    },
+    {
+      "slug": "rukovodstvo-po-netrannigu",
+      "title": "Руководство по созданию нетраннера",
+      "type": "Гайд",
+      "section": "guides",
+      "author": "misa-eden",
+      "author_display": "23rd",
+      "period": "2023",
+      "description": "Подробное игровое руководство по нетраннингу в Cyberpunk 2077: кибероборудование, механики, советы.",
+      "posts": [1592, 1601],
+      "external": []
+    },
+    {
+      "slug": "konkurs-skrinshotov-2023",
+      "title": "Первый клубный конкурс скриншотов",
+      "type": "Конкурс",
+      "section": "contests",
+      "author": null,
+      "author_display": "Клуб Джуди",
+      "period": "март 2023",
+      "description": "Два этапа: приём работ (продлён на неделю) и голосование подписчиков. Призёры: Игорь Селезнёв, Ван Таркс, Зильбер Сверкающий; их работы были обработаны и закреплены в сообществе.",
+      "posts": [1567, 1584, 1607, 1618, 1619],
+      "external": [{ "label": "Объявление конкурса в VK", "url": "https://vk.com/wall-196691685_5184" }, { "label": "Голосование в VK", "url": "https://vk.com/wall-196691685_5500" }]
+    },
+    {
+      "slug": "interaktivy-2021",
+      "title": "Интерактивы клуба",
+      "type": "Интерактив",
+      "section": "contests",
+      "author": null,
+      "author_display": "Клуб Джуди",
+      "period": "2021",
+      "description": "Творческие задания для подписчиков с итогами в постах; участники упоминались в отдельной статье «Интерактивы».",
+      "posts": [407, 499],
+      "external": [{ "label": "Статья «Интерактивы» в VK", "url": "https://vk.com/@teamjudy-interaktivy" }]
+    },
+    {
+      "slug": "ideya-fanatskoj-mangi",
+      "title": "Идея фанатской манги",
+      "type": "Инициатива",
+      "section": "contests",
+      "author": null,
+      "author_display": "Клуб Джуди",
+      "period": "апрель 2023",
+      "description": "Поиск художника для манги по сценарию. Реализация источниками не подтверждена — это анонс, а не готовая работа.",
+      "posts": [1654],
+      "external": []
+    }
+  ]
+}

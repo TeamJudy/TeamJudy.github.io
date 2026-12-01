@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostList from '../../components/PostList.astro';
+import PostCard from '../../components/PostCard.astro';
+import { u } from '../../lib/url';
+import { fmtDate } from '../../lib/format';
+import { credits, team, creative, getPost } from '../../lib/data';
+export function getStaticPaths() {
+  const creators = team.members.filter((m) => creative.works.some((w) => w.author === m.slug)).map((m) => ({ params: { slug: m.slug }, props: { kind: 'member', m } }));
+  const cs = credits.map((c) => ({ params: { slug: c.slug }, props: { kind: 'credit', c } }));
+  return [...creators, ...cs];
+}
+const { kind, m, c } = Astro.props as any;
+const works = kind === 'member' ? creative.works.filter((w) => w.author === m.slug) : [];
+const posts = kind === 'credit' ? c.posts.map((n: number) => getPost(n)).filter(Boolean).sort((a: any, b: any) => a.iso.localeCompare(b.iso)) : [];
+const title = kind === 'member' ? m.name : c.handle;
+---
+<Base title={title} current="creativity" description={kind === 'member' ? `${m.name} — ${m.role} Клуба Джуди.` : `Источник ${c.handle}, указанный в ${c.posts.length} публикациях Клуба Джуди.`}>
+  <PageHead kicker={kind === 'member' ? m.role : `Указанный источник · ${c.platform}`} title={title} word="AUTHOR" crumbs={[['/creativity/', 'Творчество'], ['/authors/', 'Авторы'], ['', title]]} />
+  <section class="section section--tight"><div class="container">
+    {kind === 'member' ? (
+      <div class="au">
+        <div class="panel"><p class="kicker">Факты из источников</p><ul class="facts">{m.facts.map((f: any) => <li>{f.text} <span class="dim">— {f.post ? <a href={u(`/archive/post/${f.post}/`)}>{f.source}</a> : f.snapshot ? <a href={u(`/history/time-machine/#snap-${f.snapshot}`)}>{f.source}</a> : f.source}</span></li>)}</ul></div>
+        <div><h2 class="au-h">Работы</h2><div class="grid">{works.map((w) => <a class="card card--pink" href={u(`/creativity/${w.slug}/`)}><div class="card__meta"><span>{w.type}</span><span>{w.period}</span></div><h3 class="card__title">{w.title}</h3><p class="card__text">{w.description}</p></a>)}</div></div>
+      </div>
+    ) : (
+      <>
+        <div class="panel" style="margin-bottom:24px">
+          <dl class="table-like"><dt>Аккаунт</dt><dd><a href={c.url} target="_blank" rel="noopener nofollow">{c.url} ↗</a></dd><dt>Публикаций</dt><dd>{c.posts.length}</dd><dt>Период</dt><dd>{fmtDate(posts[0].iso)} — {fmtDate(posts.at(-1).iso)}</dd></dl>
+          <p class="dim" style="font-size:.85rem;margin-top:12px">Сведения извлечены автоматически из строк с указанием автора или источника. Клуб не публикует биографии сторонних авторов; права на работы принадлежат им.</p>
+        </div>
+        <PostList posts={posts} />
+      </>
+    )}
+  </div></section>
+</Base>
+<style>
+  .au { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .facts { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+  .au-h { font-size: 1.2rem; margin-top: 0; }
+  @media (max-width: 860px) { .au { grid-template-columns: 1fr; } }
+</style>

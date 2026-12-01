@@ -1,0 +1,16 @@
+---
+import { u } from '../lib/url';
+import { fmtUtc } from '../lib/format';
+import { excerpt } from '../lib/text';
+import { rubricBySlug, type Post } from '../lib/data';
+const { post, len = 170 } = Astro.props as { post: Post; len?: number };
+const ex = excerpt(post.text, len);
+---
+<a class="card post-card" href={u(`/archive/post/${post.archive_number}/`)}>
+  <div class="card__meta"><span>№{post.archive_number}</span><time datetime={post.iso}>{fmtUtc(post.iso)}</time></div>
+  <p class="card__text">{ex || <span class="dim">Публикация без текста (только хэштеги или медиа)</span>}</p>
+  <div class="chips">
+    {post.rubrics.slice(0, 3).map((r) => <span class="chip">{rubricBySlug.get(r)?.emoji} {rubricBySlug.get(r)?.tag}</span>)}
+    {post.media_links.length > 0 && <span class="chip chip--teal">медиа: {post.media_links.length}</span>}
+  </div>
+</a>

@@ -1,0 +1,162 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import { u } from '../../lib/url';
+import { nf } from '../../lib/format';
+import { stats, rubrics, rubricGroups, postsByDate, years } from '../../lib/data';
+const first = postsByDate.slice(0, 24);
+---
+<Base title="Архив публикаций" current="archive" description={`Полный архив Клуба Джуди: ${stats.total} публикаций 2020–2026 годов с полнотекстовым поиском, фильтрами по годам, датам и рубрикам.`}>
+  <PageHead kicker="Архив" title="Архив публикаций" word="ARCHIVE" crumbs={[['', 'Архив']]}
+    lead={`Все ${nf(stats.total)} публикаций из пяти HTML-выгрузок сообщества: исходный текст, точная дата публикации (UTC), рубрики и медиа-ссылки.`}>
+    <div class="arch-years">
+      {years.map((y) => <a class="chip chip--teal" href={u(`/archive/year/${y}/`)}>{y}: {stats.years[y]}</a>)}
+      <a class="chip chip--pink" href={u('/archive/rubrics/')}>Все рубрики →</a>
+    </div>
+  </PageHead>
+
+  <section class="section section--tight">
+    <div class="container">
+      <form class="arch-form panel" data-arch-form role="search" aria-label="Поиск по архиву" onsubmit="return false">
+        <label class="field arch-form__q"><span>Поиск по тексту</span>
+          <input class="input" type="search" name="q" placeholder="Например: беседа, годовщина, №1000" autocomplete="off" data-q /></label>
+        <label class="field"><span>Год</span>
+          <select class="input" name="year" data-year><option value="">Все годы</option>{years.map((y) => <option value={y}>{y} ({stats.years[y]})</option>)}</select></label>
+        <label class="field"><span>Рубрика</span>
+          <select class="input" name="rubric" data-rubric><option value="">Все рубрики</option><option value="__none">Без рубрики</option>
+            {rubricGroups.map((g) => <optgroup label={g.label}>{rubrics.filter((r) => r.group === g.id).map((r) => <option value={r.slug}>#{r.tag} ({stats.rubrics[r.slug] ?? 0})</option>)}</optgroup>)}
+          </select></label>
+        <label class="field"><span>С даты</span><input class="input" type="date" name="from" min="2020-06-28" max="2026-12-31" data-from /></label>
+        <label class="field"><span>По дату</span><input class="input" type="date" name="to" min="2020-06-28" max="2026-12-31" data-to /></label>
+        <label class="field"><span>Сортировка</span>
+          <select class="input" name="sort" data-sort><option value="new">Новые</option><option value="old">Старые</option><option value="rel">Релевантность</option><option value="num">№ выгрузки</option></select></label>
+        <label class="arch-check"><input type="checkbox" data-vk /> только с подтверждённой ссылкой VK</label>
+        <label class="arch-check"><input type="checkbox" data-media /> только с медиа</label>
+        <button type="button" class="btn btn--ghost btn--sm" data-reset>Сбросить</button>
+      </form>
+
+      <div class="arch-status" aria-live="polite"><p class="mono" data-status>Последние публикации. Поиск загружается…</p></div>
+      <div class="grid grid-3 arch-results" data-results>
+        {first.map((p) => <PostCard post={p} />)}
+      </div>
+      <nav class="pager" aria-label="Страницы результатов" data-pager></nav>
+      <noscript><p class="notice">Поиск и фильтры работают с JavaScript. Без него используйте страницы по годам и рубрикам выше.</p></noscript>
+      <p class="notice notice--teal" style="margin-top:34px"><span>ℹ</span><span><strong>О номерах.</strong> Номер «№» — порядковый номер записи в HTML-выгрузке (1–{stats.total}), а не ID записи VK. Прямые ссылки на VK показаны только там, где они достоверно известны ({stats.verified} записей). Новые публикации импортируются командой <code>npm run import-posts</code>.</span></p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { u } from '../../lib/url';
+  import rubricsData from '../../data/rubrics.json';
+  const R = new Map(rubricsData.items.map((r) => [r.slug, r]));
+  const form = document.querySelector<HTMLFormElement>('[data-arch-form]')!;
+  const $ = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+  const qI = $<HTMLInputElement>('[data-q]'), yI = $<HTMLSelectElement>('[data-year]'), rI = $<HTMLSelectElement>('[data-rubric]'),
+    fI = $<HTMLInputElement>('[data-from]'), tI = $<HTMLInputElement>('[data-to]'), sI = $<HTMLSelectElement>('[data-sort]'),
+    vI = $<HTMLInputElement>('[data-vk]'), mI = $<HTMLInputElement>('[data-media]');
+  const results = document.querySelector<HTMLElement>('[data-results]')!;
+  const pager = document.querySelector<HTMLElement>('[data-pager]')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  const PER = 24;
+  const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  type P = { n: number; d: string; t: string; r: string[]; m: number; v: number; nt?: string; ex?: string };
+  let posts: P[] = [], page = 1;
+  // Лёгкая нормализация русских окончаний: «беседа» найдёт «беседе», «беседу», «беседой».
+  const stem = (w: string) => { let t = w; for (let i = 0; i < 2 && t.length > 4 && /[аяыиоеуюьйэ]$/.test(t); i++) t = t.slice(0, -1); return t; };
+  const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const clean = (t: string) => t.replace(/\[([^\]|\n]+)\|([^\]\n]+)\]/g, '$2').replace(/={5,}/g, ' ').replace(/\s+/g, ' ').trim();
+  const fmt = (iso: string) => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`; };
+
+  function readUrl() {
+    const p = new URLSearchParams(location.search);
+    qI.value = p.get('q') ?? ''; yI.value = p.get('year') ?? ''; rI.value = p.get('rubric') ?? ''; fI.value = p.get('from') ?? ''; tI.value = p.get('to') ?? '';
+    sI.value = p.get('sort') ?? 'new'; vI.checked = p.get('vk') === '1'; mI.checked = p.get('media') === '1'; page = Math.max(1, Number(p.get('page')) || 1);
+  }
+  function writeUrl() {
+    const p = new URLSearchParams();
+    if (qI.value.trim()) p.set('q', qI.value.trim()); if (yI.value) p.set('year', yI.value); if (rI.value) p.set('rubric', rI.value);
+    if (fI.value) p.set('from', fI.value); if (tI.value) p.set('to', tI.value); if (sI.value !== 'new') p.set('sort', sI.value);
+    if (vI.checked) p.set('vk', '1'); if (mI.checked) p.set('media', '1'); if (page > 1) p.set('page', String(page));
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+  }
+  function snippet(p: P, terms: string[]) {
+    const text = p.ex!; const low = norm(text);
+    let pos = -1; for (const t of terms) { const i = low.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) pos = i; }
+    let start = 0, s = text; if (pos > 80) { start = text.lastIndexOf(' ', pos - 60) + 1; }
+    s = text.slice(start, start + 240); const cut = start + 240 < text.length;
+    let html = esc(s);
+    for (const t of terms) { if (t.length < 2) continue; const re = new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/е/g, '[её]'), 'gi'); html = html.replace(re, (m) => `<mark>${m}</mark>`); }
+    return (start > 0 ? '…' : '') + html + (cut ? '…' : '');
+  }
+  function run(resetPage = false) {
+    if (resetPage) page = 1;
+    const q = norm(qI.value.trim());
+    const numQ = q.match(/^(?:№|#|no\.?\s*)?(\d{1,5})$/);
+    const terms = numQ ? [] : q.split(/\s+/).filter(Boolean).map(stem);
+    const y = yI.value, rub = rI.value, from = fI.value, to = tI.value;
+    let list = posts.filter((p) => {
+      if (numQ) return p.n === Number(numQ[1]) || p.nt!.includes(q);
+      if (y && !p.d.startsWith(y)) return false;
+      if (rub === '__none' ? p.r.length > 0 : rub && !p.r.includes(rub)) return false;
+      if (from && p.d.slice(0, 10) < from) return false;
+      if (to && p.d.slice(0, 10) > to) return false;
+      if (vI.checked && !p.v) return false;
+      if (mI.checked && !p.m) return false;
+      for (const t of terms) if (!p.nt!.includes(t)) return false;
+      return true;
+    });
+    const score = (p: P) => terms.reduce((a, t) => a + p.nt!.split(t).length - 1, 0);
+    const s = sI.value;
+    if (s === 'old') list.sort((a, b) => a.d.localeCompare(b.d));
+    else if (s === 'num') list.sort((a, b) => a.n - b.n);
+    else if (s === 'rel' && terms.length) { const sc = new Map(list.map((p) => [p.n, score(p)])); list.sort((a, b) => sc.get(b.n)! - sc.get(a.n)! || b.d.localeCompare(a.d)); }
+    else list.sort((a, b) => b.d.localeCompare(a.d));
+    const pages = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(page, pages);
+    const slice = list.slice((page - 1) * PER, page * PER);
+    results.innerHTML = slice.map((p) => `
+      <a class="card post-card" href="${u(`/archive/post/${p.n}/`)}">
+        <div class="card__meta"><span>№${p.n}</span><time datetime="${p.d}">${fmt(p.d)}</time></div>
+        <p class="card__text">${p.ex ? snippet(p, terms) : '<span class="dim">Публикация без текста (только хэштеги или медиа)</span>'}</p>
+        <div class="chips">${p.r.slice(0, 3).map((r) => `<span class="chip">${R.get(r)?.emoji ?? ''} ${esc(R.get(r)?.tag ?? r)}</span>`).join('')}${p.m ? `<span class="chip chip--teal">медиа: ${p.m}</span>` : ''}${p.v ? '<span class="chip chip--yellow">VK</span>' : ''}</div>
+      </a>`).join('') || '<p class="notice">Ничего не найдено. Попробуйте изменить запрос или фильтры.</p>';
+    status.textContent = `Найдено: ${list.length.toLocaleString('ru-RU')} из ${posts.length.toLocaleString('ru-RU')}` + (list.length ? ` · страница ${page} из ${pages}` : '');
+    renderPager(pages);
+    writeUrl();
+  }
+  function renderPager(pages: number) {
+    if (pages <= 1) { pager.innerHTML = ''; return; }
+    const nums = new Set([1, pages, page - 2, page - 1, page, page + 1, page + 2].filter((n) => n >= 1 && n <= pages));
+    const arr = [...nums].sort((a, b) => a - b); let html = `<button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''} aria-label="Предыдущая страница">‹</button>`;
+    let prev = 0; for (const n of arr) { if (n - prev > 1) html += '<span class="pager__gap">…</span>'; html += `<button type="button" data-page="${n}" ${n === page ? 'aria-current="page"' : ''}>${n}</button>`; prev = n; }
+    html += `<button type="button" data-page="${page + 1}" ${page === pages ? 'disabled' : ''} aria-label="Следующая страница">›</button>`;
+    pager.innerHTML = html;
+  }
+  pager.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-page]'); if (!b || b.disabled) return; page = Number(b.dataset.page); run(); results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  let deb: any; qI.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => run(true), 180); });
+  [yI, rI, fI, tI, sI, vI, mI].forEach((el) => el.addEventListener('change', () => run(true)));
+  form.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); sI.value = 'new'; run(true); });
+  readUrl();
+  fetch(u('/data/archive-index.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((data) => {
+    posts = data.posts.map((p: P) => { const ex = clean(p.t); return { ...p, ex, nt: norm(p.t + ' ' + ex) }; });
+    (window as any).__archiveReady = posts.length;
+    run();
+  }).catch((err) => { status.textContent = 'Не удалось загрузить индекс поиска (' + err.message + '). Доступны страницы по годам и рубрикам.'; });
+</script>
+<style>
+  .arch-years { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .arch-form { display: grid; grid-template-columns: 2fr repeat(5, 1fr); gap: 14px; align-items: end; margin-bottom: 20px; }
+  .arch-form__q { grid-column: span 1; }
+  .arch-check { display: inline-flex; gap: 8px; align-items: center; font-size: .88rem; color: var(--muted); cursor: pointer; grid-column: span 2; }
+  .arch-status { margin: 10px 0 18px; } .arch-status p { margin: 0; color: var(--teal); font-size: .85rem; }
+  .arch-results :global(mark) { background: rgba(255,63,174,.35); color: #fff; padding: 0 2px; border-radius: 2px; }
+  .pager { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 30px; }
+  .pager :global(button) { min-width: 42px; height: 42px; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 6px; cursor: pointer; font: 600 .95rem var(--font); }
+  .pager :global(button:hover:not([disabled])) { border-color: var(--teal); }
+  .pager :global(button[aria-current='page']) { background: var(--pink); border-color: var(--pink); color: #05040a; }
+  .pager :global(button[disabled]) { opacity: .35; cursor: default; }
+  .pager :global(.pager__gap) { align-self: center; color: var(--dim); }
+  @media (max-width: 1100px) { .arch-form { grid-template-columns: repeat(3, 1fr); } .arch-form__q { grid-column: 1 / -1; } }
+  @media (max-width: 600px) { .arch-form { grid-template-columns: 1fr 1fr; } .arch-check { grid-column: 1 / -1; } }
+</style>

@@ -1,0 +1,93 @@
+---
+// Полноэкранный просмотр с увеличением. Элементы передаются JSON-ом:
+// [{src, title, caption, link, linkLabel, width, height}]. Триггеры: [data-lb-open="<group>"][data-lb-index="i"].
+const { group, items } = Astro.props as { group: string; items: any[] };
+---
+<script type="application/json" data-lb-items={group} set:html={JSON.stringify(items)} />
+<dialog class="lb" data-lb={group} aria-label="Просмотр изображения">
+  <div class="lb__bar">
+    <p class="lb__title" data-lb-title></p>
+    <div class="lb__tools">
+      <button type="button" data-lb-zoom="-1" aria-label="Уменьшить">−</button>
+      <span class="lb__zoom mono" data-lb-zoomval>100%</span>
+      <button type="button" data-lb-zoom="1" aria-label="Увеличить">+</button>
+      <button type="button" data-lb-zoom="0" aria-label="Сбросить масштаб">1:1</button>
+      <a class="lb__link" data-lb-link target="_blank" rel="noopener"></a>
+      <button type="button" data-lb-close aria-label="Закрыть (Esc)">✕</button>
+    </div>
+  </div>
+  <div class="lb__stage" data-lb-stage>
+    <img data-lb-img alt="" draggable="false" />
+  </div>
+  <button type="button" class="lb__nav lb__nav--prev" data-lb-step="-1" aria-label="Предыдущее">‹</button>
+  <button type="button" class="lb__nav lb__nav--next" data-lb-step="1" aria-label="Следующее">›</button>
+  <p class="lb__caption" data-lb-caption></p>
+</dialog>
+<script>
+  document.querySelectorAll<HTMLDialogElement>('dialog[data-lb]').forEach((dlg) => {
+    const group = dlg.dataset.lb!;
+    const items = JSON.parse(document.querySelector(`[data-lb-items="${group}"]`)!.textContent || '[]');
+    const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const stage = dlg.querySelector<HTMLElement>('[data-lb-stage]')!;
+    const zv = dlg.querySelector('[data-lb-zoomval]')!;
+    let i = 0, z = 1, px = 0, py = 0, opener: HTMLElement | null = null;
+    const render = () => { img.style.transform = `translate(${px}px, ${py}px) scale(${z})`; zv.textContent = Math.round(z * 100) + '%'; stage.classList.toggle('is-zoomed', z > 1); };
+    const setZoom = (nz: number) => { z = Math.min(5, Math.max(1, nz)); if (z === 1) { px = py = 0; } render(); };
+    function show(n: number) {
+      i = (n + items.length) % items.length; const it = items[i];
+      img.src = it.src; img.alt = it.title || ''; z = 1; px = py = 0; render();
+      dlg.querySelector('[data-lb-title]')!.textContent = it.title || '';
+      dlg.querySelector('[data-lb-caption]')!.textContent = it.caption || '';
+      const a = dlg.querySelector<HTMLAnchorElement>('[data-lb-link]')!;
+      if (it.link) { a.href = it.link; a.textContent = it.linkLabel || 'Источник'; a.hidden = false; } else a.hidden = true;
+      dlg.querySelectorAll<HTMLElement>('[data-lb-step]').forEach((b) => (b.hidden = items.length < 2));
+      document.dispatchEvent(new CustomEvent('lb:show', { detail: { group, index: i, item: it } }));
+    }
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>(`[data-lb-open="${group}"]`);
+      if (!t) return; e.preventDefault(); opener = t; show(Number(t.dataset.lbIndex || 0)); dlg.showModal();
+    });
+    dlg.addEventListener('close', () => opener?.focus());
+    dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelectorAll<HTMLElement>('[data-lb-step]').forEach((b) => b.addEventListener('click', () => show(i + Number(b.dataset.lbStep))));
+    dlg.querySelectorAll<HTMLElement>('[data-lb-zoom]').forEach((b) => b.addEventListener('click', () => { const d = Number(b.dataset.lbZoom); setZoom(d === 0 ? 1 : z + d * 0.5); }));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1);
+      else if (e.key === '+' || e.key === '=') setZoom(z + 0.5); else if (e.key === '-') setZoom(z - 0.5); else if (e.key === '0') setZoom(1);
+    });
+    stage.addEventListener('wheel', (e) => { e.preventDefault(); setZoom(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+    stage.addEventListener('dblclick', () => setZoom(z > 1 ? 1 : 2.5));
+    stage.addEventListener('click', (e) => { if (e.target === stage) dlg.close(); });
+    // перетаскивание и щипок
+    const pts = new Map<number, { x: number; y: number }>(); let startDist = 0, startZ = 1, lx = 0, ly = 0;
+    stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); lx = e.clientX; ly = e.clientY;
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; startDist = Math.hypot(a.x - b.x, a.y - b.y); startZ = z; } });
+    stage.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; setZoom(startZ * (Math.hypot(a.x - b.x, a.y - b.y) / startDist)); }
+      else if (z > 1) { px += e.clientX - lx; py += e.clientY - ly; lx = e.clientX; ly = e.clientY; render(); }
+    });
+    const up = (e: PointerEvent) => { pts.delete(e.pointerId); };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    (window as any)[`lb_${group}`] = { open: (n: number) => { show(n); dlg.showModal(); } };
+  });
+</script>
+<style>
+  .lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5, 4, 10, .96); color: var(--text); overflow: hidden; }
+  .lb::backdrop { background: rgba(0,0,0,.8); }
+  .lb[open] { display: grid; grid-template-rows: auto 1fr auto; }
+  .lb__bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .lb__title { margin: 0; font-weight: 700; }
+  .lb__tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .lb__tools button, .lb__link { background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--text); min-width: 40px; height: 40px; padding: 0 10px; border-radius: 6px; cursor: pointer; font: 600 1rem var(--font); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .lb__link { color: var(--yellow); border-color: rgba(252,238,75,.4); font-size: .85rem; }
+  .lb__tools button:hover { border-color: var(--teal); color: var(--teal); }
+  .lb__zoom { min-width: 52px; text-align: center; font-size: .8rem; color: var(--muted); }
+  .lb__stage { position: relative; overflow: hidden; display: grid; place-items: center; touch-action: none; cursor: zoom-in; }
+  .lb__stage.is-zoomed { cursor: grab; }
+  .lb__stage img { max-width: 94vw; max-height: calc(100dvh - 150px); object-fit: contain; transform-origin: center; transition: transform .08s linear; user-select: none; box-shadow: 0 0 60px rgba(154,107,255,.25); }
+  .lb__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 72px; background: rgba(7,6,13,.7); border: 1px solid var(--line); color: #fff; font-size: 2.2rem; cursor: pointer; }
+  .lb__nav:hover { color: var(--pink); border-color: var(--pink); }
+  .lb__nav--prev { left: 10px; } .lb__nav--next { right: 10px; }
+  .lb__caption { margin: 0; padding: 10px 16px 16px; color: var(--muted); font-size: .9rem; text-align: center; }
+</style>

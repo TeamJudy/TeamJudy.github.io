@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+---
+<Base title="Страница не найдена" noindex>
+  <section class="page-head" data-word="404"><div class="container">
+    <p class="kicker">Ошибка 404</p><h1>Здесь только дождь и неон</h1>
+    <p class="lead">Такой страницы нет. Возможно, ссылка устарела.</p>
+    <div class="btn-row"><a class="btn" href={u('/')}>На главную</a><a class="btn btn--ghost" href={u('/archive/')}>Архив</a><a class="btn btn--ghost" href={u('/history/')}>История</a></div>
+  </div></section>
+</Base>

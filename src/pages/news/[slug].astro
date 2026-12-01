@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import { u } from '../../lib/url';
+import { fmtDate } from '../../lib/format';
+import { news, getPost } from '../../lib/data';
+export function getStaticPaths() { return news.items.map((n) => ({ params: { slug: n.slug }, props: { n } })); }
+const { n } = Astro.props as { n: any };
+const posts = (n.posts || []).map((x: number) => getPost(x)).filter(Boolean);
+---
+<Base title={n.title} current="news" description={n.text}>
+  <PageHead kicker={`${n.type} · ${fmtDate(n.date)}`} title={n.title} word="NEWS" crumbs={[['/news/', 'Новости'], ['', n.title]]} lead={n.text} />
+  <section class="section section--tight"><div class="container">
+    {n.links && <div class="btn-row" style="margin-bottom:24px">{n.links.map((l: any) => <a class="btn btn--ghost btn--sm" href={u(l.url)}>{l.label}</a>)}</div>}
+    {posts.length > 0 && (<><h2 style="font-size:1.2rem">Связанные публикации</h2><div class="grid grid-2">{posts.map((p: any) => <PostCard post={p} len={400} />)}</div></>)}
+    <a class="btn btn--sm" style="margin-top:30px" href={u('/news/')}>Все новости</a>
+  </div></section>
+</Base>

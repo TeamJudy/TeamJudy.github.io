@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import PostList from '../../../components/PostList.astro';
+import { u } from '../../../lib/url';
+import { posts, rubrics, rubricGroups } from '../../../lib/data';
+export function getStaticPaths() { return rubrics.map((r) => ({ params: { slug: r.slug }, props: { r } })); }
+const { r } = Astro.props as { r: (typeof rubrics)[number] };
+const list = posts.filter((p) => p.rubrics.includes(r.slug)).sort((a, b) => b.iso.localeCompare(a.iso));
+const group = rubricGroups.find((g) => g.id === r.group)?.label;
+---
+<Base title={`Рубрика #${r.tag}`} current="archive" description={`${r.emoji} #${r.tag}@${r.domain ?? 'teamjudy'} — ${r.description}. ${list.length} публикаций в архиве Клуба Джуди.`}>
+  <PageHead kicker={`Рубрика · ${group}`} title={`${r.emoji} #${r.tag}`} word={r.tag.toUpperCase()} crumbs={[['/archive/', 'Архив'], ['/archive/rubrics/', 'Рубрики'], ['', '#' + r.tag]]} lead={`${r.description}. Публикаций в архиве: ${list.length}.`}>
+    <div class="btn-row" style="margin-top:18px"><a class="btn btn--sm" href={u(`/archive/?rubric=${r.slug}`)}>Искать в рубрике</a><a class="btn btn--ghost btn--sm" href={u('/archive/rubrics/')}>Все рубрики</a></div>
+    {r.adult && <p class="notice" style="margin-top:18px"><strong>18+.</strong>&nbsp;Рубрика содержит материалы для взрослых. Медиа не встраиваются в сайт.</p>}
+  </PageHead>
+  <section class="section section--tight"><div class="container">{list.length ? <PostList posts={list} /> : <p class="notice">В выгрузке нет публикаций с тегом #{r.tag}@{r.domain ?? 'teamjudy'}. Рубрика сохранена в каталоге как историческая.</p>}</div></section>
+</Base>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "2021-03-15",
+    "date": "2021-03-15",
+    "year": 2021,
+    "title": "Весна 2021: светлая тема и рубрики в описании",
+    "archive_url": "https://web.archive.org/web/20210315033439/https://vk.com/teamjudy",
+    "archive_timestamp": "20210315033439",
+    "source": "Web Archive (Wayback Machine)",
+    "image": { "full": "/images/history/2021-full.webp", "thumb": "/images/history/2021-thumb.webp", "width": 742, "height": 815, "original_file": "historical-screenshots/2021.jpg" },
+    "theme": "Светлая тема VK",
+    "summary": "Самая ранняя найденная копия. Обложка и аватар в архивной копии не загрузились, поэтому оформление того периода по этому снимку установить нельзя. Сохранились текстовые элементы: название, статус, описание с постоянными рубриками, блок поддержки и подписи пунктов меню.",
+    "visible": [
+      { "label": "Название", "value": "Клуб Джуди | Cyberpunk 2077" },
+      { "label": "Статус", "value": "«Она - главная причина жить в этом мире.»" },
+      { "label": "Описание (Information)", "value": "«» Добро пожаловать в клуб, вот наши постоянные рубрики:» — далее #Арты@teamjudy (изобразительное искусство, посвящённое Джуди), #Скриншоты@teamjudy (качественные обработки и лирика), #Фотошопы@teamjudy (интерпретации Джуди), текст свёрнут («See more»)" },
+      { "label": "Подписчики", "value": "613 (Followers 613)" },
+      { "label": "Поддержка", "value": "Блок «Become a donor»: «Поддержи качественный контент финансом», 2 donors, кнопка Donate" },
+      { "label": "Меню", "value": "Три пункта: «Рассылка контента», «Спонсорство», «Беседа» (картинки пунктов не загрузились)" },
+      { "label": "Статьи", "value": "Articles 2: «Интерактивы», «Получение стикеров Джуди»" },
+      { "label": "Ссылки", "value": "Links 4 (сами ссылки за пределами кадра)" }
+    ],
+    "missing": [
+      "Обложка сообщества — пустая область в архивной копии",
+      "Аватар сообщества — не загрузился",
+      "Изображения пунктов меню и обложки статей — не загрузились",
+      "Часть аватаров подписчиков — не загрузились"
+    ],
+    "stats": [
+      { "key": "followers", "label": "Подписчики", "value": 613 },
+      { "key": "donors", "label": "Доноры (VK Donut)", "value": 2 },
+      { "key": "articles", "label": "Статьи", "value": 2 },
+      { "key": "links", "label": "Ссылки", "value": 4 }
+    ],
+    "related_events": ["2020-11-22-poyavlenie-rubrik", "2020-11-26-rasshirenie-vozmozhnostej", "2020-07-12-zapusk-klubnoj-besedy"]
+  },
+  {
+    "id": "2022-09-20",
+    "date": "2022-09-20",
+    "year": 2022,
+    "title": "Осень 2022: обложка JUDY CLUB",
+    "archive_url": "https://web.archive.org/web/20220920204606/https://vk.com/teamjudy",
+    "archive_timestamp": "20220920204606",
+    "source": "Web Archive (Wayback Machine)",
+    "image": { "full": "/images/history/2022-full.webp", "thumb": "/images/history/2022-thumb.webp", "width": 843, "height": 789, "original_file": "historical-screenshots/2022.jpg" },
+    "theme": "Светлая тема VK",
+    "summary": "Обложка с надписью «JUDY CLUB / CYBERPUNK 2077» рукописным шрифтом на размытом ночном фоне и Джуди справа, круглый аватар с Джуди. Описание сменилось с перечня рубрик на приветствие клуба.",
+    "visible": [
+      { "label": "Обложка", "value": "Надпись «JUDY CLUB» и «CYBERPUNK 2077», размытые огни на фоне, Джуди справа" },
+      { "label": "Аватар", "value": "Круглый аватар с изображением Джуди" },
+      { "label": "Название и статус", "value": "Клуб Джуди | Cyberpunk 2077 — «Она - главная причина жить в этом мире.»" },
+      { "label": "Описание (Information)", "value": "«» Добро пожаловать в клуб самой харизматичной и обаятельной героини в игровой индустрии, здесь мы наслаждаемся созданным уютом и атмосферой погружения в необъятные просторы философских размышлений вместе с великолепной Джуди.»" },
+      { "label": "Подписчики", "value": "1 256 (Followers 1,256)" },
+      { "label": "Поддержка", "value": "Блок «Become a donor»: «Мы не публикуем контент для спонсоров», звёздочка у аватарки в комментариях; поддержка как возможность, а не эксклюзив" },
+      { "label": "Статьи", "value": "Articles 5; первая видимая — «Грань (18+)» с собственной обложкой" }
+    ],
+    "missing": [],
+    "stats": [
+      { "key": "followers", "label": "Подписчики", "value": 1256 },
+      { "key": "articles", "label": "Статьи", "value": 5 }
+    ],
+    "related_events": ["2022-01-19-obnovlenie-oformleniya", "2022-01-21-tysyachnaya-publikaciya", "2022-06-28-vtoraya-godovshchina"]
+  },
+  {
+    "id": "2024-05-28",
+    "date": "2024-05-28",
+    "year": 2024,
+    "title": "Весна 2024: тёмная тема и новое меню",
+    "archive_url": "https://web.archive.org/web/20240528103424/https://vk.com/teamjudy",
+    "archive_timestamp": "20240528103424",
+    "source": "Web Archive (Wayback Machine)",
+    "image": { "full": "/images/history/2024-full.webp", "thumb": "/images/history/2024-thumb.webp", "width": 837, "height": 896, "original_file": "historical-screenshots/2024.jpg" },
+    "theme": "Тёмная тема VK",
+    "summary": "Новая обложка «JUDY CLUB Cyberpunk 2077» с «глитч»-надписью, ночной улицей и Джуди справа. Меню оформлено иллюстрированными плитками с крупными подписями, на странице видны фотоальбомы и контакты команды.",
+    "visible": [
+      { "label": "Обложка", "value": "Надпись «JUDY CLUB / Cyberpunk 2077» с цветным смещением, улица города, Джуди справа" },
+      { "label": "Аватар", "value": "Круглый аватар с Джуди" },
+      { "label": "Подписчики", "value": "1 669 followers" },
+      { "label": "Меню", "value": "Плитки: «Рассылка контента», «Беседа», «Рубрики», «Спонсор…» (последняя обрезана краем)" },
+      { "label": "Описание", "value": "Начало прежнего приветствия: «» Добро пожаловать в клуб самой харизматичной и обаятельной героини в игровой индустрии, здесь мы на…»" },
+      { "label": "Разделы", "value": "Вкладки Photos, Videos, Clips, Topics, Articles; кнопка «Show all 1.2K» в фото" },
+      { "label": "Контакты", "value": "Contacts 2: Bogdan Ivanov — Администратор; Misa Eden — Контент-мейкер" }
+    ],
+    "missing": [],
+    "stats": [
+      { "key": "followers", "label": "Подписчики", "value": 1669 },
+      { "key": "photos", "label": "Фотографии (≈, «Show all 1.2K»)", "value": 1200, "approx": true },
+      { "key": "contacts", "label": "Контакты", "value": 2 }
+    ],
+    "related_events": ["2023-03-11-pervyj-konkurs-skrinshotov", "2024-03-13-twenty-third-misa-eden", "2024-06-28-chetvertaya-godovshchina"]
+  }
+]

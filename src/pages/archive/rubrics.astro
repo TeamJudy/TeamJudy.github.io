@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { u } from '../../lib/url';
+import { nf } from '../../lib/format';
+import { rubrics, rubricGroups, stats } from '../../lib/data';
+import rubricsData from '../../data/rubrics.json';
+---
+<Base title="Рубрики клуба" current="archive" description="Исторический каталог рубрик Клуба Джуди: основные, эксклюзивные и архивные рубрики с количеством публикаций.">
+  <PageHead kicker="Архив" title="Рубрики Клуба Джуди" word="TAGS" crumbs={[['/archive/', 'Архив'], ['', 'Рубрики']]} lead={`Каталог рубрик по навигационному обсуждению сообщества от 18 января 2022 года. Счётчики — по тегам вида #Рубрика@teamjudy в текстах ${nf(stats.total)} публикаций.`} />
+  <section class="section section--tight">
+    <div class="container">
+      {rubricGroups.map((g) => (
+        <section class="rgroup">
+          <h2>{g.label}</h2>
+          <div class="grid grid-4">
+            {rubrics.filter((r) => r.group === g.id).map((r) => (
+              <a class="card" href={u(`/archive/rubric/${r.slug}/`)}>
+                <div class="card__meta"><span>{nf(stats.rubrics[r.slug] ?? 0)} публ.</span>{r.adult && <span style="color:var(--pink)">18+</span>}</div>
+                <h3 class="card__title">{r.emoji} #{r.tag}<span class="dim">@{r.domain ?? 'teamjudy'}</span></h3>
+                <p class="card__text">{r.description}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p class="dim mono" style="margin-top:30px">Источник: {rubricsData.source}</p>
+    </div>
+  </section>
+</Base>
+<style>.rgroup { margin-bottom: 44px; } .rgroup h2 { font-size: 1.4rem; margin-bottom: 18px; } .card__title .dim { font-weight: 400; font-size: .85rem; }</style>

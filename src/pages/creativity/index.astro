@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { u } from '../../lib/url';
+import { nf } from '../../lib/format';
+import { creative, rubricBySlug, stats, credits } from '../../lib/data';
+const topCredits = credits.slice(0, 12);
+---
+<Base title="Творчество" current="creativity" description="Творчество Клуба Джуди: фан-арт и скриншоты, литература и фанфики, видео и стримы, гайды, конкурсы и интерактивы — со ссылками на авторов и оригинальные публикации.">
+  <PageHead kicker="Творчество" title="Творчество клуба" word="CREATE" crumbs={[['', 'Творчество']]} lead="Арты, скриншоты, рассказы, видео, гайды и конкурсы — всё, что создавали и собирали участники и авторы клуба. Каждая работа связана с оригинальными публикациями архива." />
+  <section class="section section--tight">
+    <div class="container">
+      <nav class="cr-toc chips" aria-label="Разделы творчества">{creative.sections.map((s) => <a class="chip chip--teal" href={`#${s.id}`}>{s.title}</a>)}<a class="chip chip--pink" href={u('/authors/')}>Авторы и источники</a></nav>
+      {creative.sections.map((s) => {
+        const works = creative.works.filter((w) => w.section === s.id);
+        return (
+          <section class="cr-sec" id={s.id} aria-labelledby={`h-${s.id}`}>
+            <div class="cr-sec__head reveal">
+              <h2 id={`h-${s.id}`}>{s.title}</h2>
+              <p class="muted">{s.text}</p>
+              <div class="chips">{s.rubrics.map((r) => { const R = rubricBySlug.get(r)!; return <a class="chip" href={u(`/archive/rubric/${r}/`)}>{R.emoji} #{R.tag} · {nf(stats.rubrics[r] ?? 0)}</a>; })}</div>
+            </div>
+            {works.length > 0 && (
+              <div class="grid grid-3">
+                {works.map((w) => (
+                  <a class="card card--pink reveal" href={u(`/creativity/${w.slug}/`)}>
+                    <div class="card__meta"><span>{w.type}</span><span>{w.period}</span></div>
+                    <h3 class="card__title">{w.title}</h3><p class="card__text">{w.description}</p>
+                    <span class="mono dim">{w.author_display} · публикаций: {w.posts.length}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+            {s.id === 'art' && (
+              <div class="cr-credits reveal">
+                <h3>Чаще всего указанные авторы и источники</h3>
+                <div class="chips">{topCredits.map((c) => <a class="chip chip--teal" href={u(`/authors/${c.slug}/`)}>{c.handle} · {c.posts.length}</a>)}</div>
+                <a class="btn btn--ghost btn--sm" style="margin-top:14px" href={u('/authors/')}>Все {credits.length} источников</a>
+              </div>
+            )}
+          </section>
+        );
+      })}
+      <p class="notice"><span>©</span><span>{creative.note} Изображения из публикаций не копируются на сайт — открываются по ссылкам на оригинал.</span></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .cr-toc { margin-bottom: 20px; }
+  .cr-sec { padding: 40px 0; border-bottom: 1px solid var(--line); }
+  .cr-sec__head { margin-bottom: 24px; max-width: 900px; }
+  .cr-credits { margin-top: 24px; } .cr-credits h3 { font-size: 1rem; color: var(--muted); }
+  .cr-sec:last-of-type { border: 0; }
+</style>

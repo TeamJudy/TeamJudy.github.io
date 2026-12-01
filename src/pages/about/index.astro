@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { u } from '../../lib/url';
+import { nf, fmtDate } from '../../lib/format';
+import { stats, site, getPost, subscribers, team } from '../../lib/data';
+const p1 = getPost(1)!, p1000 = getPost(1000)!, p1303 = getPost(1303)!;
+const growth = [
+  { y: '2020', t: 'Основание 28 июня, клубная беседа (12 июля), рубрики (22 ноября), рассылка и поддержка клуба (26 ноября). Первый Новый год с подписчиками.' },
+  { y: '2021', t: 'Самый насыщенный год архива — 810 публикаций, по несколько постов в день после выхода игры. Первая годовщина и благодарность участникам беседы.' },
+  { y: '2022', t: 'После затишья — второе дыхание: команда пополняется, оформление обновлено, тысячная публикация подводит итоги. Появляется литература подписчиков.' },
+  { y: '2023', t: 'Возвращение автора 23rd, первый клубный конкурс скриншотов, гайды, рассказы и идея фанатской манги. Более 1500 единомышленников к третьей годовщине.' },
+  { y: '2024', t: 'Тёмное оформление страницы, 1669 подписчиков по снимку Web Archive, четвёртая годовщина с благодарностью самым активным участникам.' },
+  { y: '2025–2026', t: 'Пятая и шестая годовщины, атмосферные миниатюры о Джуди, напоминание о беседе и запуск собственного сайта TEAM JUDY.' },
+];
+---
+<Base title="О клубе" current="about" description="История основания Клуба Джуди 28 июня 2020 года, миссия и характер первого сообщества поклонников Джуди Альварес в России и СНГ.">
+  <PageHead kicker="О клубе" title="Клуб, который появился раньше игры" word="ABOUT" crumbs={[['', 'О клубе']]}
+    lead="«Клуб Джуди | Cyberpunk 2077» — первое специализированное сообщество поклонников Джуди Альварес в России и СНГ. Основано 28 июня 2020 года." />
+
+  <section class="section">
+    <div class="container about-grid">
+      <article class="prose reveal">
+        <p class="kicker">28.06.2020</p>
+        <h2>История основания</h2>
+        <p>Сообщество было создано «на заре первых трейлеров Киберпанка, буквально через пару дней после первого появления в них» Джуди — так клуб вспоминает своё начало в тысячной публикации. В годовщину 2022 года добавлено: образ таинственной и харизматичной девушки «заворожил и заставил учащенно биться сердца многих по всему миру», и одним из тех, кто «в числе первых влюбился в неё с первого взгляда», был создан клуб.</p>
+        <blockquote class="quote">
+          <p>«{p1.text.split('\n')[0]}»</p>
+          <footer>Первая публикация клуба, <a href={u('/archive/post/1/')}>№1 · {fmtDate(p1.iso)}</a>{p1.verified_vk_url && <> · <a href={p1.verified_vk_url} target="_blank" rel="noopener">VK</a></>}</footer>
+        </blockquote>
+        <p>«Еще до релиза мы собирали всевозможный контент, а также производили свой», — вспоминает клуб. До января 2022 года сообществом «целиком и полностью занимался лишь один человек» — основатель клуба.</p>
+        <h2>Первые в России и СНГ</h2>
+        <p>Клуб Джуди — первое и крупнейшее специализированное сообщество поклонников Джуди Альварес в России и СНГ. В посте к четвёртой годовщине сказано: «Ровно Четыре года назад было создано самое масштабное СНГ сообщество почитателей Джуди Альварес - да, это мы».</p>
+        <h2>Миссия и характер</h2>
+        <p>Клуб — это не только публикации, но и люди. Как сказано в посте к шестилетию, история клуба — «история о людях, которые нашли друг друга, о дружбе, творчестве, поддержке и месте, куда всегда хочется возвращаться».</p>
+        <ul>
+          <li><strong>Творчество поклонников</strong> — арты, скриншоты, фотообработки, косплей, тексты и видео с указанием авторов.</li>
+          <li><strong>Атмосфера</strong> — лирические подписи и миниатюры о Джуди, «философские размышления вместе с великолепной Джуди» (описание сообщества 2022 года).</li>
+          <li><strong>Общение</strong> — клубная беседа существует с июля 2020 года.</li>
+          <li><strong>Открытость</strong> — поддержка клуба добровольная: «Мы не публикуем контент для спонсоров» (описание 2022 года).</li>
+        </ul>
+      </article>
+      <aside class="about-aside reveal">
+        <div class="panel">
+          <p class="kicker">Паспорт клуба</p>
+          <dl class="table-like">
+            <dt>Название</dt><dd>{site.vkName}</dd>
+            <dt>Основан</dt><dd>28 июня 2020</dd>
+            <dt>VK</dt><dd><a href={site.vk} target="_blank" rel="noopener">vk.ru/teamjudy</a></dd>
+            <dt>Статус</dt><dd>«Она - главная причина жить в этом мире.»</dd>
+            <dt>Архив</dt><dd>{nf(stats.total)} публикаций, 2020–2026</dd>
+            <dt>Подписчики</dt><dd>{subscribers.points.map((p) => `${nf(p.value)} (${p.date.slice(0, 4)})`).join(' → ')}<br /><span class="dim">по снимкам Web Archive</span></dd>
+          </dl>
+        </div>
+        <div class="panel founder">
+          <p class="kicker">Основатель</p>
+          <h3>Основатель Клуба Джуди</h3>
+          <p class="muted">Создал клуб 28 июня 2020 года и полтора года вёл его в одиночку. В контактах сообщества (снимок 2024 года) указан как администратор. Автор глобального портфолио NomberProjects.</p>
+          <div class="btn-row"><a class="btn btn--sm" href={site.founderPortfolio} target="_blank" rel="noopener">NomberProjects</a><a class="btn btn--ghost btn--sm" href={u('/team/')}>Команда</a></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="kicker reveal">Шесть лет</p>
+      <h2 class="reveal">Развитие сообщества</h2>
+      <ol class="growth">
+        {growth.map((g) => (<li class="reveal"><span class="growth__y">{g.y}</span><p>{g.t}</p>{stats.years[g.y] && <span class="mono dim">{stats.years[g.y]} публикаций</span>}</li>))}
+      </ol>
+      <div class="btn-row" style="margin-top:30px"><a class="btn" href={u('/history/')}>Полная хронология</a><a class="btn btn--ghost" href={u('/archive/post/1000/')}>Тысячная публикация</a><a class="btn btn--ghost" href={u('/archive/post/1303/')}>Пост ко второй годовщине</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .about-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(30px, 5vw, 70px); align-items: start; }
+  .about-aside { display: grid; gap: 20px; position: sticky; top: calc(var(--header-h) + 20px); }
+  .quote { margin: 26px 0; padding: 22px 26px; border-left: 3px solid var(--pink); background: rgba(255,63,174,.07); font-size: 1.25rem; font-weight: 600; }
+  .quote p { color: #fff; margin-bottom: 8px; }
+  .quote footer { font-size: .85rem; font-weight: 400; color: var(--muted); }
+  .growth { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; counter-reset: g; }
+  .growth li { padding: 22px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; }
+  .growth__y { font-family: var(--display); font-weight: 900; font-size: 1.5rem; color: var(--teal); }
+  .growth p { color: var(--muted); margin: 8px 0; }
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } .about-aside { position: static; } }
+</style>

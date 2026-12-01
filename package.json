@@ -1,0 +1,26 @@
+{
+  "name": "team-judy-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TEAM JUDY | Клуб Джуди | Cyberpunk 2077 — независимый фан-сайт сообщества",
+  "scripts": {
+    "prepare-data": "node scripts/prepare-data.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "dev": "npm run prepare-data && astro dev",
+    "build": "npm run prepare-data && astro build",
+    "preview": "astro preview",
+    "check-site": "node scripts/check-site.mjs",
+    "import-posts": "node scripts/import-posts.mjs",
+    "import-gallery": "node scripts/import-gallery.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/exo-2": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/orbitron": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

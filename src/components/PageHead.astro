@@ -1,0 +1,19 @@
+---
+import { u } from '../lib/url';
+interface Props { kicker?: string; title: string; lead?: string; word?: string; crumbs?: [string, string][] }
+const { kicker, title, lead, word = '', crumbs = [] } = Astro.props;
+---
+<section class="page-head" data-word={word}>
+  <div class="container">
+    {crumbs.length > 0 && (
+      <nav class="breadcrumbs" aria-label="Навигационная цепочка">
+        <a href={u('/')}>Главная</a>
+        {crumbs.map(([href, label]) => (<><span aria-hidden="true">/</span>{href ? <a href={u(href)}>{label}</a> : <span aria-current="page">{label}</span>}</>))}
+      </nav>
+    )}
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h1 class="glitch" data-text={title}>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>

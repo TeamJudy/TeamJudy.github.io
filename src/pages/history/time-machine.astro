@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import SubscriberChart from '../../components/SubscriberChart.astro';
+import { u } from '../../lib/url';
+import { fmtDate, fmtDateShort, nf } from '../../lib/format';
+import { snapshots, events } from '../../lib/data';
+const snaps = snapshots.slice().sort((a, b) => a.date.localeCompare(b.date));
+const lbItems = snaps.map((s) => ({ src: u(s.image.full), title: `Клуб Джуди · ${fmtDate(s.date)}`, caption: `${s.source}. ${s.summary}`, link: s.archive_url, linkLabel: 'Открыть в Web Archive ↗' }));
+const evBySlug = new Map(events.map((e) => [e.slug, e]));
+---
+<Base title="Машина времени: как менялся Клуб Джуди" current="history" description="Снимки страницы Клуба Джуди в Web Archive за 2021, 2022 и 2024 годы: оформление, описание, меню и подписчики. Просмотр в полном размере и ссылки на архив.">
+  <PageHead kicker="История · подраздел" title="Машина времени: как менялся Клуб Джуди" word="TIME" crumbs={[['/history/', 'История'], ['', 'Машина времени']]}
+    lead="Копии страницы сообщества, сохранённые Web Archive. Описания составлены только по тому, что видно на снимках; изображения, которые не сохранились в архиве, не восстанавливаются." />
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="tm-years" role="tablist" aria-label="Выбор года">
+        {snaps.map((s, i) => (
+          <button type="button" role="tab" class="tm-year" id={`tab-${s.id}`} aria-controls={`snap-${s.id}`} aria-selected={i === snaps.length - 1 ? 'true' : 'false'} data-snap-tab={s.id}>
+            <span class="tm-year__y">{s.year}</span><span class="mono">{fmtDateShort(s.date)}</span><span class="tm-year__f">{nf(s.stats[0].value)} подписчиков</span>
+          </button>
+        ))}
+      </div>
+
+      {snaps.map((s, i) => (
+        <article class="tm-snap" id={`snap-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} data-snap={s.id}>
+          <div class="tm-snap__media">
+            <button type="button" class="tm-snap__open" data-lb-open="tm" data-lb-index={i} aria-label={`Открыть снимок ${fmtDate(s.date)} в полном размере`}>
+              <img src={u(s.image.full)} alt={`Страница сообщества «Клуб Джуди | Cyberpunk 2077» в Web Archive, ${fmtDate(s.date)}`} width={s.image.width} height={s.image.height} loading={i === snaps.length - 1 ? 'eager' : 'lazy'} />
+              <span class="tm-snap__zoom mono">⤢ полный размер</span>
+            </button>
+          </div>
+          <div class="tm-snap__info">
+            <p class="kicker">{s.source} · {fmtDate(s.date)}</p>
+            <h2>{s.title}</h2>
+            <p class="muted">{s.summary}</p>
+            <div class="btn-row"><a class="btn btn--yellow btn--sm" href={s.archive_url} target="_blank" rel="noopener">Открыть в Web Archive ↗</a><button type="button" class="btn btn--ghost btn--sm" data-lb-open="tm" data-lb-index={i}>Полный размер</button></div>
+            <h3 class="tm-h">Что видно на снимке</h3>
+            <dl class="table-like">{s.visible.map((v: any) => (<><dt>{v.label}</dt><dd>{v.value}</dd></>))}<dt>Тема</dt><dd>{s.theme}</dd></dl>
+            {s.missing.length > 0 && (<div class="notice" style="margin-top:16px"><span>⚠</span><div><strong>Не сохранилось в архивной копии:</strong><ul>{s.missing.map((m: string) => <li>{m}</li>)}</ul>Эти элементы не восстанавливаются и не заменяются вымышленными изображениями.</div></div>)}
+            <h3 class="tm-h">Показатели снимка</h3>
+            <div class="tm-stats">{s.stats.map((st: any) => <div class="stat"><div class="stat__value">{st.approx ? '≈' : ''}{nf(st.value)}</div><div class="stat__label">{st.label}</div></div>)}</div>
+            <p class="dim mono tm-src">Источник: <a href={s.archive_url} target="_blank" rel="noopener">{s.archive_url}</a> · локальная копия: {s.image.original_file}</p>
+            {s.related_events.length > 0 && (<><h3 class="tm-h">Рядом в хронологии клуба</h3><ul class="tm-rel">{s.related_events.map((slug: string) => { const e = evBySlug.get(slug); return e && <li><a href={u(`/history/event/${e.slug}/`)}><span class="mono">{fmtDateShort(e.event_date)}</span> {e.title}</a></li>; })}</ul></>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container tm-bottom">
+      <div class="panel"><p class="kicker">Историческая статистика</p><h2>Подписчики по снимкам</h2><SubscriberChart /></div>
+      <div class="panel">
+        <p class="kicker">Сравнение</p><h2>Что менялось</h2>
+        <table class="tm-table">
+          <thead><tr><th scope="col">Элемент</th>{snaps.map((s) => <th scope="col">{s.year}</th>)}</tr></thead>
+          <tbody>
+            <tr><th scope="row">Подписчики</th>{snaps.map((s) => <td>{nf(s.stats[0].value)}</td>)}</tr>
+            <tr><th scope="row">Тема VK</th>{snaps.map((s) => <td>{s.theme.replace(' VK', '').replace('тема', '')}</td>)}</tr>
+            <tr><th scope="row">Обложка</th><td>не загрузилась</td><td>JUDY CLUB, рукописный шрифт</td><td>JUDY CLUB, «глитч»</td></tr>
+            <tr><th scope="row">Описание</th><td>перечень рубрик</td><td>приветствие клуба</td><td>приветствие клуба</td></tr>
+            <tr><th scope="row">Меню</th><td>Рассылка, Спонсорство, Беседа</td><td>вне кадра</td><td>Рассылка, Беседа, Рубрики, Спонсор…</td></tr>
+            <tr><th scope="row">Статьи</th><td>2</td><td>5</td><td>вкладка Articles</td></tr>
+          </tbody>
+        </table>
+        <p class="notice notice--teal" style="margin-top:16px"><span>➕</span><span>Новый снимок добавляется записью в <code>src/data/history/snapshots.json</code> и файлом изображения: вкладка, карточка, просмотр и точка на графике появятся автоматически.</span></p>
+      </div>
+    </div>
+  </section>
+  <Lightbox group="tm" items={lbItems} />
+</Base>
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-snap-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-snap]')];
+  if (tabs.length) {
+    document.documentElement.classList.add('tm-js');
+    function select(id: string, focus = false, push = true) {
+      tabs.forEach((t) => { const on = t.dataset.snapTab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      panels.forEach((p) => (p.hidden = p.dataset.snap !== id));
+      if (push) history.replaceState(null, '', `#snap-${id}`);
+    }
+    const fromHash = () => { const m = location.hash.match(/^#snap-(.+)$/); return m && tabs.some((t) => t.dataset.snapTab === m[1]) ? m[1] : null; };
+    select(fromHash() ?? tabs[tabs.length - 1].dataset.snapTab!, false, false);
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t.dataset.snapTab!));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+        e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; select(n.dataset.snapTab!, true);
+      });
+    });
+    addEventListener('hashchange', () => { const id = fromHash(); if (id) select(id, false, false); });
+    // синхронизация вкладок с листанием в полноэкранном просмотре
+    document.addEventListener('lb:show', (e: any) => { if (e.detail.group === 'tm') select(tabs[e.detail.index].dataset.snapTab!); });
+  }
+</script>
+<style>
+  .tm-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 30px; position: relative; }
+  .tm-year { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); cursor: pointer; text-align: left; font: inherit; border-radius: 10px; transition: border-color .2s, background .2s; }
+  .tm-year:hover { border-color: var(--yellow); }
+  .tm-year[aria-selected='true'] { border-color: var(--yellow); background: linear-gradient(135deg, rgba(252,238,75,.14), rgba(255,63,174,.08)); color: #fff; box-shadow: 0 0 24px rgba(252,238,75,.12); }
+  .tm-year__y { font-family: var(--display); font-weight: 900; font-size: 2rem; line-height: 1; color: #fff; }
+  .tm-year[aria-selected='true'] .tm-year__y { color: var(--yellow); }
+  .tm-year__f { font-size: .85rem; }
+  .tm-snap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(20px, 4vw, 50px); align-items: start; margin-bottom: 60px; }
+  :global(.tm-js) .tm-snap { margin-bottom: 0; }
+  .tm-snap__media { position: sticky; top: calc(var(--header-h) + 16px); }
+  .tm-snap__open { display: block; position: relative; padding: 0; border: 1px solid rgba(252,238,75,.35); background: #fff; cursor: zoom-in; border-radius: 10px; overflow: hidden; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(154,107,255,.15); }
+  .tm-snap__open img { width: 100%; max-height: 78vh; object-fit: contain; background: #edeef0; }
+  .tm-snap__zoom { position: absolute; right: 10px; bottom: 10px; background: rgba(7,6,13,.85); color: var(--yellow); padding: 6px 10px; font-size: .75rem; border-radius: 4px; }
+  .tm-h { margin: 26px 0 12px; font-size: 1rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--teal); font-weight: 400; }
+  .tm-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .tm-stats .stat__value { font-size: 1.6rem; }
+  .tm-src { font-size: .72rem; margin-top: 14px; word-break: break-all; }
+  .tm-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .tm-rel a { text-decoration: none; color: var(--text); } .tm-rel a:hover { color: var(--teal); }
+  .tm-rel .mono { color: var(--pink); font-size: .8rem; margin-right: 6px; }
+  .notice ul { margin: 6px 0; padding-left: 18px; }
+  .tm-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .tm-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tm-table th, .tm-table td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tm-table thead th { color: var(--yellow); font-family: var(--display); }
+  .tm-table tbody th { color: var(--muted); font-weight: 600; }
+  @media (max-width: 960px) { .tm-snap, .tm-bottom { grid-template-columns: 1fr; } .tm-snap__media { position: static; } }
+</style>

@@ -1,0 +1,199 @@
+---
+import { u } from '../lib/url';
+import site from '../data/site.json';
+const img = (n: string, w: number) => u(`/images/hero/${n}-${w}.webp`);
+const set = (n: string) => `${img(n, 960)} 960w, ${img(n, 1920)} 1920w`;
+---
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="hero__scene" aria-hidden="true">
+    <!-- Статическая сцена: показывается сразу, на смартфонах, при prefers-reduced-motion и без JS -->
+    <img class="hero__poster" src={img('scene', 1920)} srcset={set('scene')} sizes="100vw" alt="" fetchpriority="high" decoding="async" width="1920" height="1081" />
+    <!-- Слои 2.5D: загружаются отложенно только на больших экранах -->
+    <div class="hero__layers" data-layers>
+      <div class="layer layer--city" style="--d:.25;--s:.12;--z:1.08"><img data-src={img('city', 1920)} data-srcset={set('city')} sizes="100vw" alt="" /></div>
+      <div class="layer layer--fog-back" style="--d:.45;--s:.2;--z:1.1"><img data-src={img('fog', 1920)} data-srcset={set('fog')} sizes="100vw" alt="" /></div>
+      <div class="layer layer--fg" style="--d:.7;--s:.3;--z:1.06"><img data-src={img('foreground', 1920)} data-srcset={set('foreground')} sizes="100vw" alt="" /></div>
+      <div class="layer layer--judy" style="--d:1;--s:.38;--z:1.05"><img data-src={img('judy', 1920)} data-srcset={set('judy')} sizes="100vw" alt="" /></div>
+      <div class="layer layer--neon" style="--d:.55;--s:.22;--z:1.1"><img data-src={img('neon', 1920)} data-srcset={set('neon')} sizes="100vw" alt="" /></div>
+    </div>
+    <canvas class="hero__rain" data-rain></canvas>
+    <div class="hero__fog-front"></div>
+    <div class="hero__shade"></div>
+  </div>
+
+  <div class="hero__content container" data-hero-content>
+    <p class="hero__kicker mono"><span class="hero__dot"></span> Клуб Джуди · с 28.06.2020</p>
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__team">TEAM</span>
+      <span class="hero__judy" data-text="JUDY">JUDY</span>
+    </h1>
+    <p class="hero__subtitle">Клуб Джуди | Cyberpunk 2077</p>
+    <p class="hero__lead">Первое специализированное сообщество поклонников Джуди Альварес в&nbsp;России и&nbsp;СНГ. Основано <time datetime="2020-06-28">28.06.2020</time> — ещё до выхода игры.</p>
+    <div class="btn-row">
+      <a class="btn" href={u('/about/')}>Исследовать клуб</a>
+      <a class="btn btn--ghost" href={u('/history/')}>История</a>
+      <a class="btn btn--pink" href={site.vk} target="_blank" rel="noopener">Наш VK</a>
+    </div>
+  </div>
+  <button class="hero__fx-toggle mono" type="button" data-fx-toggle aria-pressed="false">Эффекты: вкл</button>
+  <a class="hero__scroll mono" href="#club" aria-label="Прокрутить к содержанию"><span></span>scroll</a>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+    const conn: any = (navigator as any).connection;
+    const saveData = !!(conn && conn.saveData);
+    const toggle = hero.querySelector<HTMLButtonElement>('[data-fx-toggle]')!;
+    let fxOff = localStorage.getItem('tj-fx') === 'off';
+    let layered = false, raf = 0, visible = true;
+
+    // --- отложенная загрузка слоёв 2.5D ---
+    function loadLayers() {
+      if (layered || !desktop.matches || reduce.matches || saveData || fxOff) return;
+      const imgs = [...hero!.querySelectorAll<HTMLImageElement>('[data-layers] img')];
+      let left = imgs.length;
+      imgs.forEach((im) => {
+        im.onload = im.onerror = () => { if (--left === 0) { hero!.classList.add('is-layered'); } };
+        im.srcset = im.dataset.srcset!; im.src = im.dataset.src!;
+      });
+      layered = true;
+    }
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 600));
+    if (document.readyState === 'complete') idle(loadLayers); else addEventListener('load', () => idle(loadLayers));
+    desktop.addEventListener?.('change', loadLayers);
+
+    // --- параллакс мыши и глубина при прокрутке ---
+    let tx = 0, ty = 0, cx = 0, cy = 0, sy = 0;
+    const content = hero.querySelector<HTMLElement>('[data-hero-content]');
+    function frame() {
+      raf = 0;
+      cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+      hero!.style.setProperty('--mx', cx.toFixed(4));
+      hero!.style.setProperty('--my', cy.toFixed(4));
+      hero!.style.setProperty('--sy', String(sy));
+      if (content) { const k = Math.min(sy / (hero!.offsetHeight * 0.7), 1); content.style.opacity = String(1 - k); content.style.transform = `translateY(${sy * 0.25}px)`; }
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(frame);
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    addEventListener('pointermove', (e) => {
+      if (!desktop.matches || reduce.matches || fxOff || !visible) return;
+      tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; kick();
+    }, { passive: true });
+    addEventListener('scroll', () => {
+      if (reduce.matches || fxOff) return;
+      sy = Math.min(scrollY, hero!.offsetHeight); kick();
+    }, { passive: true });
+
+    // --- дождь на canvas ---
+    const canvas = hero.querySelector<HTMLCanvasElement>('[data-rain]')!;
+    const ctx = canvas.getContext('2d');
+    let drops: { x: number; y: number; l: number; v: number; a: number }[] = [];
+    let rainRaf = 0, W = 0, H = 0;
+    function sizeRain() {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr; ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const density = desktop.matches ? 5200 : 14000; // меньше капель на телефонах
+      const n = Math.round((W * H) / density);
+      drops = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, l: 10 + Math.random() * 22, v: 9 + Math.random() * 12, a: 0.08 + Math.random() * 0.28 }));
+    }
+    function rain() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1;
+      for (const d of drops) {
+        ctx.strokeStyle = `rgba(190, 220, 255, ${d.a})`;
+        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * 0.18, d.y + d.l); ctx.stroke();
+        d.y += d.v; d.x -= d.v * 0.18;
+        if (d.y > H) { d.y = -d.l; d.x = Math.random() * (W + 100); }
+      }
+      rainRaf = requestAnimationFrame(rain);
+    }
+    const startRain = () => { if (!rainRaf && !reduce.matches && !fxOff && visible && !document.hidden) { rainRaf = requestAnimationFrame(rain); } };
+    const stopRain = () => { cancelAnimationFrame(rainRaf); rainRaf = 0; };
+    sizeRain(); startRain();
+    let rt: any; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(sizeRain, 200); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? startRain() : stopRain(); }).observe(hero);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopRain() : startRain()));
+    reduce.addEventListener?.('change', () => { applyFx(); });
+
+    function applyFx() {
+      const off = fxOff || reduce.matches;
+      hero!.classList.toggle('fx-off', off);
+      toggle.setAttribute('aria-pressed', String(fxOff));
+      toggle.textContent = fxOff ? 'Эффекты: выкл' : 'Эффекты: вкл';
+      if (off) { stopRain(); ctx?.clearRect(0, 0, W, H); tx = ty = 0; sy = 0; hero!.style.setProperty('--mx', '0'); hero!.style.setProperty('--my', '0'); hero!.style.setProperty('--sy', '0'); if (content) { content.style.opacity = ''; content.style.transform = ''; } }
+      else { startRain(); loadLayers(); }
+    }
+    toggle.addEventListener('click', () => { fxOff = !fxOff; localStorage.setItem('tj-fx', fxOff ? 'off' : 'on'); applyFx(); });
+    applyFx();
+  }
+</script>
+
+<style>
+  .hero { --mx: 0; --my: 0; --sy: 0; position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; isolation: isolate; background: #0a0716; }
+  .hero__scene { position: absolute; inset: 0; z-index: -1; }
+  .hero__poster, .layer { position: absolute; inset: 0; }
+  .hero__poster { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; transition: opacity 1.2s ease;
+    transform: translate3d(0, calc(var(--sy) * .2px), 0) scale(1.04); }
+  .hero__layers { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .hero.is-layered .hero__layers { opacity: 1; }
+  .hero.is-layered .hero__poster { opacity: 0; }
+  .layer { will-change: transform; transform:
+      translate3d(calc(var(--mx) * var(--d) * -26px + var(--shift, 0%)), calc(var(--my) * var(--d) * -14px + var(--sy) * var(--s) * 1px), 0) scale(var(--z)); }
+  .layer img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  /* Персонаж в исходном слое стоит по центру — сдвигаем вправо, как в референсе сцены */
+  .layer--judy { --shift: 19%; }
+  .layer--fg { --shift: 0%; }
+  .layer--fog-back { opacity: .55; mix-blend-mode: screen; }
+  .layer--neon { mix-blend-mode: screen; opacity: .5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer--neon img { animation: neon-pulse 7s ease-in-out infinite; }
+    .layer--fog-back img { animation: fog-drift 26s ease-in-out infinite alternate; }
+    .hero__fog-front { animation: fog-drift 34s ease-in-out infinite alternate-reverse; }
+  }
+  @keyframes neon-pulse { 0%, 100% { opacity: .85; } 45% { opacity: 1; } 50% { opacity: .7; } 53% { opacity: 1; } }
+  @keyframes fog-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+  .hero__rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero__fog-front { position: absolute; inset: auto -5% -10% -5%; height: 55%; pointer-events: none;
+    background: radial-gradient(60% 60% at 30% 80%, rgba(154,107,255,.22), transparent 70%), radial-gradient(50% 50% at 80% 90%, rgba(29,242,217,.12), transparent 70%); filter: blur(10px); }
+  .hero__shade { position: absolute; inset: 0; pointer-events: none; background:
+      linear-gradient(90deg, rgba(7,6,13,.9) 0%, rgba(7,6,13,.66) 30%, rgba(7,6,13,.12) 58%, transparent 75%),
+      linear-gradient(0deg, var(--bg) 0%, rgba(7,6,13,.4) 18%, transparent 40%),
+      linear-gradient(180deg, rgba(7,6,13,.65) 0%, transparent 18%); }
+  .hero.fx-off .hero__fog-front, .hero.fx-off .layer img { animation: none !important; }
+
+  .hero__content { position: relative; padding-top: calc(var(--header-h) + 20px); padding-bottom: 80px; will-change: opacity, transform; }
+  .hero__kicker { display: inline-flex; align-items: center; gap: 10px; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: var(--teal); background: rgba(7,6,13,.55); padding: 6px 12px; border: 1px solid var(--line); }
+  .hero__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+  .hero__title { font-family: var(--display); font-weight: 900; line-height: .88; margin: 22px 0 18px; font-size: clamp(3.6rem, 11vw, 9.5rem); letter-spacing: .02em; display: flex; flex-direction: column; }
+  .hero__team { color: #fff; text-shadow: 0 0 30px rgba(29,242,217,.35); }
+  .hero__judy { position: relative; color: var(--pink); text-shadow: 0 0 22px rgba(255,63,174,.75), 0 0 60px rgba(255,63,174,.35); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero:not(.fx-off) .hero__judy::before, .hero:not(.fx-off) .hero__judy::after { content: attr(data-text); position: absolute; left: 0; top: 0; pointer-events: none; }
+    .hero:not(.fx-off) .hero__judy::before { color: var(--teal); text-shadow: none; opacity: .7; animation: hero-glitch 5s infinite steps(1); }
+    .hero:not(.fx-off) .hero__judy::after { color: var(--yellow); text-shadow: none; opacity: .5; animation: hero-glitch 5s .12s infinite steps(1) reverse; }
+  }
+  @keyframes hero-glitch { 0%, 88%, 100% { transform: none; clip-path: inset(0 0 100% 0); } 90% { transform: translate(-4px, 1px); clip-path: inset(10% 0 55% 0); } 93% { transform: translate(4px, -1px); clip-path: inset(55% 0 12% 0); } 96% { transform: translate(-2px, 0); clip-path: inset(30% 0 40% 0); } }
+  .hero__subtitle { font-size: clamp(1.2rem, 2.4vw, 1.7rem); font-weight: 700; color: #fff; margin-bottom: 10px; letter-spacing: .02em; }
+  .hero__lead { max-width: 46ch; color: #d5d0e8; font-size: clamp(1rem, 1.5vw, 1.15rem); margin-bottom: 28px; text-shadow: 0 1px 12px rgba(0,0,0,.8); }
+  .hero__lead time { color: var(--teal); font-weight: 700; }
+  .hero__fx-toggle { position: absolute; right: 20px; bottom: 22px; z-index: 2; background: rgba(7,6,13,.6); border: 1px solid var(--line); color: var(--muted); font-size: .72rem; letter-spacing: .12em; padding: 8px 12px; cursor: pointer; text-transform: uppercase; border-radius: 4px; }
+  .hero__fx-toggle:hover { color: #fff; border-color: var(--teal); }
+  .hero__scroll { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; text-decoration: none; }
+  .hero__scroll span { width: 1px; height: 40px; background: linear-gradient(var(--teal), transparent); }
+  @media (prefers-reduced-motion: no-preference) { .hero__scroll span { animation: drip 2s ease-in-out infinite; } }
+  @keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  @media (max-width: 899px) {
+    .hero { align-items: flex-end; }
+    .hero__poster { object-position: 76% 30%; }
+    .hero__shade { background: linear-gradient(0deg, var(--bg) 0%, rgba(7,6,13,.92) 30%, rgba(7,6,13,.45) 55%, rgba(7,6,13,.1) 75%), linear-gradient(180deg, rgba(7,6,13,.7), transparent 20%); }
+    .hero__content { padding-bottom: 90px; }
+    .hero__scroll { display: none; }
+    .hero__fx-toggle { bottom: 16px; right: 16px; }
+  }
+</style>

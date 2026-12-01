@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+data-backups/
+src/data/generated/
+public/data/archive-index.json
+.DS_Store
+*.log

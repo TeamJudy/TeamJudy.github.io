@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { u } from '../../lib/url';
+import { credits, team, creative } from '../../lib/data';
+const creators = team.members.filter((m) => creative.works.some((w) => w.author === m.slug));
+const platforms = [...new Set(credits.map((c) => c.platform))];
+---
+<Base title="Авторы и источники" current="creativity" description="Авторы клуба и указанные в публикациях источники творчества: художники, фотографы и аккаунты, на которые ссылался Клуб Джуди.">
+  <PageHead kicker="Творчество" title="Авторы и источники" word="AUTHORS" crumbs={[['/creativity/', 'Творчество'], ['', 'Авторы']]} lead={`Авторы произведений клуба и ${credits.length} аккаунтов, которые указаны как автор или источник в строках вида «Художник:», «Twitter автора:» в текстах публикаций.`} />
+  <section class="section section--tight">
+    <div class="container">
+      <h2 class="a-h">Авторы клуба</h2>
+      <div class="grid grid-3">{creators.map((m) => (<a class="card card--pink" href={u(`/authors/${m.slug}/`)}><div class="card__meta"><span>{m.role}</span></div><h3 class="card__title">{m.name}</h3><p class="card__text">{creative.works.filter((w) => w.author === m.slug).map((w) => w.title).join(', ')}</p></a>))}</div>
+      <h2 class="a-h">Указанные источники ({credits.length})</h2>
+      <p class="muted">Список составлен автоматически по текстам публикаций. Это ссылки на авторов, которые клуб указывал при публикации; права на работы принадлежат им.</p>
+      <div class="a-filter chips" role="group" aria-label="Платформа">{['все', ...platforms].map((p, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-pf={p === 'все' ? '' : p}>{p}</button>)}</div>
+      <ul class="a-list">
+        {credits.map((c) => (<li data-platform={c.platform}><a href={u(`/authors/${c.slug}/`)}><span class="mono">{c.platform}</span><strong>{c.handle.split('/').slice(1).join('/')}</strong><span class="dim">{c.posts.length} публ.</span></a></li>))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-pf]')];
+  const lis = [...document.querySelectorAll<HTMLElement>('.a-list li')];
+  btns.forEach((b) => b.addEventListener('click', () => { btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); lis.forEach((li) => (li.hidden = !!b.dataset.pf && li.dataset.platform !== b.dataset.pf)); }));
+</script>
+<style>
+  .a-h { font-size: 1.4rem; margin: 30px 0 16px; }
+  .a-filter { margin: 16px 0; } .a-filter button { cursor: pointer; font-family: var(--font); }
+  .a-filter button[aria-pressed='true'] { background: var(--pink); color: #05040a; border-color: var(--pink); }
+  .a-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+  .a-list a { display: flex; flex-direction: column; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: #fff; background: var(--panel); overflow-wrap: anywhere; }
+  .a-list a:hover { border-color: var(--teal); }
+  .a-list .mono { font-size: .7rem; color: var(--teal); } .a-list .dim { font-size: .8rem; }
+</style>

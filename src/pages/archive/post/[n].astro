@@ -1,0 +1,81 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { u } from '../../../lib/url';
+import { fmtUtc, fmtDate } from '../../../lib/format';
+import { renderPostText, excerpt } from '../../../lib/text';
+import { posts, getPost, rubricBySlug, rubricTag, eventsForPost, creditBySlug, creative, type Post } from '../../../lib/data';
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { n: String(p.archive_number) }, props: { post: p } }));
+}
+const { post } = Astro.props as { post: Post };
+const prev = getPost(post.archive_number - 1), next = getPost(post.archive_number + 1);
+const evs = eventsForPost(post.archive_number);
+const works = creative.works.filter((w) => w.posts.includes(post.archive_number));
+const ex = excerpt(post.text, 150);
+const title = `Публикация №${post.archive_number} · ${fmtDate(post.iso)}`;
+const credits = post.credits.map((c) => creditBySlug.get(c)).filter(Boolean);
+---
+<Base title={title} current="archive" description={ex || `Архивная публикация Клуба Джуди от ${fmtDate(post.iso)}.`}>
+  <PageHead kicker={`Архив · ${post.year}`} title={`Публикация №${post.archive_number}`} word={String(post.year)} crumbs={[['/archive/', 'Архив'], [`/archive/year/${post.year}/`, String(post.year)], ['', `№${post.archive_number}`]]}>
+    <p class="lead"><time datetime={post.iso}>{fmtUtc(post.iso)}</time> · дата публикации</p>
+  </PageHead>
+  <section class="section section--tight">
+    <div class="container post-grid">
+      <article class="post-body panel" aria-label="Текст публикации">
+        {post.text.trim() ? <div class="post-text" set:html={renderPostText(post.text)} /> : <p class="dim">Текст отсутствует.</p>}
+        <details class="post-raw">
+          <summary>Исходный текст без обработки</summary>
+          <pre>{post.text}</pre>
+        </details>
+        {post.media_links.length > 0 && (
+          <div class="post-media">
+            <h2>Медиа в оригинале ({post.media_links.length})</h2>
+            <p class="dim small">Изображения хранятся на серверах VK (userapi.com) и не копируются на сайт. Ссылки из выгрузки могут перестать работать.</p>
+            <ol>{post.media_links.map((m, i) => <li><a href={m} target="_blank" rel="noopener nofollow noreferrer">Медиафайл {i + 1} ↗</a></li>)}</ol>
+          </div>
+        )}
+      </article>
+      <aside class="post-side">
+        <div class="panel">
+          <p class="kicker">Сведения</p>
+          <dl class="table-like">
+            <dt>Номер в выгрузке</dt><dd>№{post.archive_number}</dd>
+            <dt>Опубликовано</dt><dd>{post.published_utc}</dd>
+            <dt>Ссылка VK</dt><dd>{post.verified_vk_url ? <a href={post.verified_vk_url} target="_blank" rel="noopener">{post.verified_vk_url.replace('https://', '')}</a> : <span class="dim">не установлена достоверно</span>}</dd>
+            <dt>Файл-источник</dt><dd class="mono small">{post.source_file}</dd>
+            {post.rubrics.length > 0 && (<><dt>Рубрики</dt><dd class="chips">{post.rubrics.map((r) => <a class="chip" href={u(`/archive/rubric/${r}/`)}>{rubricBySlug.get(r)?.emoji} {rubricTag(r)}</a>)}</dd></>)}
+            {post.tags.length > 0 && (<><dt>Хэштеги</dt><dd class="small muted">{post.tags.map((t) => '#' + t).join(' ')}</dd></>)}
+          </dl>
+          <p class="dim small" style="margin-top:12px">Номер выгрузки не является ID записи VK.</p>
+        </div>
+        {evs.length > 0 && (<div class="panel"><p class="kicker">В хронологии</p>{evs.map((e) => <a class="side-link" href={u(`/history/event/${e.slug}/`)}><span class="mono">{fmtDate(e.event_date)}</span>{e.title}</a>)}</div>)}
+        {works.length > 0 && (<div class="panel"><p class="kicker">Творчество</p>{works.map((w) => <a class="side-link" href={u(`/creativity/${w.slug}/`)}><span class="mono">{w.type}</span>{w.title}</a>)}</div>)}
+        {credits.length > 0 && (<div class="panel"><p class="kicker">Указанный источник / автор</p>{credits.map((c) => <a class="side-link" href={u(`/authors/${c!.slug}/`)}><span class="mono">{c!.platform}</span>{c!.handle}</a>)}</div>)}
+      </aside>
+    </div>
+    <nav class="container post-nav" aria-label="Соседние публикации">
+      {prev ? <a class="btn btn--ghost btn--sm" href={u(`/archive/post/${prev.archive_number}/`)} rel="prev">← №{prev.archive_number}</a> : <span></span>}
+      <a class="btn btn--sm" href={u('/archive/')}>Весь архив</a>
+      {next ? <a class="btn btn--ghost btn--sm" href={u(`/archive/post/${next.archive_number}/`)} rel="next">№{next.archive_number} →</a> : <span></span>}
+    </nav>
+  </section>
+</Base>
+<style>
+  .post-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; }
+  .post-text { font-size: 1.08rem; line-height: 1.75; color: #ece8f8; overflow-wrap: anywhere; }
+  .post-text :global(a) { color: var(--teal); }
+  .post-text :global(.rubric-link) { color: #d0bfff; }
+  .post-raw { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .post-raw summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: .82rem; }
+  .post-raw pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: .82rem; color: var(--muted); background: rgba(0,0,0,.3); padding: 14px; border-radius: 8px; }
+  .post-media { margin-top: 24px; } .post-media h2 { font-size: 1.05rem; }
+  .post-media ol { margin: 0; padding-left: 20px; columns: 2; }
+  .small { font-size: .82rem; }
+  .post-side { display: grid; gap: 16px; }
+  .side-link { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text); overflow-wrap: anywhere; }
+  .side-link:hover { color: var(--teal); }
+  .side-link .mono { display: block; font-size: .72rem; color: var(--pink); }
+  .post-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 34px; }
+  @media (max-width: 860px) { .post-grid { grid-template-columns: 1fr; } .post-media ol { columns: 1; } }
+</style>

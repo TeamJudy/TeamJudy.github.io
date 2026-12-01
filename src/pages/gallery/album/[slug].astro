@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { u } from '../../../lib/url';
+import { fmtDate } from '../../../lib/format';
+import { albumsData, galleryItems } from '../../../lib/data';
+export function getStaticPaths() { return albumsData.albums.map((a) => ({ params: { slug: a.slug }, props: { a } })); }
+const { a } = Astro.props as { a: (typeof albumsData.albums)[number] };
+const items = (galleryItems as any[]).filter((i) => i.album === a.slug);
+---
+<Base title={`Альбом: ${a.title}`} current="gallery" description={a.description}>
+  <PageHead kicker="Галерея · альбом" title={a.title} word="ALBUM" crumbs={[['/gallery/', 'Галерея'], ['', a.title]]} lead={a.description} />
+  <section class="section section--tight"><div class="container">
+    {items.length ? (
+      <ul class="alb-grid">{items.map((it) => (<li><a href={u(`/gallery/item/${it.id}/`)}><img src={u(it.thumb)} alt={it.title} loading="lazy" width="480" height={Math.round(480 * it.height / it.width)} /><span>{it.title}</span><span class="mono dim">{fmtDate(it.date)}</span></a></li>))}</ul>
+    ) : (
+      <div class="await panel">
+        <p class="kicker">Ожидает импорта</p>
+        <h2>Материалы альбома ещё не загружены</h2>
+        <p class="muted">Структура альбома готова: после выгрузки фотоархива VK изображения, даты, описания и авторы подключатся из файла данных без изменения страниц. Пока здесь нет изображений, и мы не подставляем демонстрационные или вымышленные фотографии.</p>
+        <a class="btn btn--ghost btn--sm" href={u('/gallery/')}>Вернуться в галерею</a>
+      </div>
+    )}
+  </div></section>
+</Base>
+<style>
+  .alb-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+  .alb-grid a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: #fff; }
+  .alb-grid img { aspect-ratio: 4/3; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--line); }
+  .await { border-style: dashed; border-color: rgba(252,238,75,.4); max-width: 760px; }
+</style>

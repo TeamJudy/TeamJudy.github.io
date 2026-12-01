@@ -1,0 +1,42 @@
+{
+  "source": "Список рубрик из обсуждения сообщества (18 янв 2022), файл sources/rubrics.txt",
+  "groups": [
+    { "id": "main", "label": "Основные / постоянные" },
+    { "id": "exclusive", "label": "Эксклюзивные" },
+    { "id": "rare", "label": "Редкие / архивные" },
+    { "id": "other", "label": "Прочие теги, встречающиеся в архиве" }
+  ],
+  "items": [
+    { "slug": "modeli", "tag": "Модели", "domain": "criticssteam", "emoji": "🔥", "group": "main", "description": "3D работы, гиперреалистичная Джуди" },
+    { "slug": "apskejly", "tag": "Апскейлы", "emoji": "🎼", "group": "main", "description": "постобработка фотоматериалов" },
+    { "slug": "23rd", "tag": "23rd", "emoji": "🎧", "group": "main", "description": "посты с участием 23rd" },
+    { "slug": "23rd-gajdy", "tag": "23rdГайды", "emoji": "📖", "group": "main", "description": "полезные статьи от 23rd" },
+    { "slug": "predlozhka", "tag": "Предложка", "emoji": "🤝", "group": "main", "description": "контент от подписчиков" },
+    { "slug": "arty", "tag": "Арты", "emoji": "🎨", "group": "main", "description": "изобразительное искусство, посвящённое Джуди" },
+    { "slug": "fotoshopy", "tag": "Фотошопы", "emoji": "🦋", "group": "main", "description": "интерпретации Джуди" },
+    { "slug": "kosplej", "tag": "Косплей", "emoji": "🎀", "group": "main", "description": "попытки девушек воплотиться в Джуди" },
+    { "slug": "skrinshoty", "tag": "Скриншоты", "emoji": "✨", "group": "main", "description": "фотокарточки и лирика" },
+    { "slug": "judylove", "tag": "JudyLove", "emoji": "💕", "group": "exclusive", "description": "эротика с Джуди (18+)", "adult": true },
+    { "slug": "strimy", "tag": "Стримы", "emoji": "🌃", "group": "exclusive", "description": "прямые трансляции с харизматичным ведущим" },
+    { "slug": "23rd-video", "tag": "23rdВидео", "emoji": "✨", "group": "exclusive", "description": "короткие ролики по Киберпанку" },
+    { "slug": "fanfiki", "tag": "Фанфики", "emoji": "💬", "group": "exclusive", "description": "авторские мини-рассказы о Джуди" },
+    { "slug": "raznoe", "tag": "Разное", "emoji": "⚡", "group": "exclusive", "description": "всё, что не попадает под категории выше" },
+    { "slug": "top-oboev", "tag": "ТопОбоев", "emoji": "🌃", "group": "exclusive", "description": "подборка обоев с Великолепной" },
+    { "slug": "interaktiv", "tag": "Интерактив", "emoji": "🧩", "group": "exclusive", "description": "проявление вашего творчества" },
+    { "slug": "novosti", "tag": "Новости", "emoji": "📰", "group": "exclusive", "description": "новости о Джуди и о её клубе" },
+    { "slug": "video-dzhudi", "tag": "ВидеоДжуди", "emoji": "🎥", "group": "exclusive", "description": "видеоматериал о прекраснейшей" },
+    { "slug": "oprosy", "tag": "Опросы", "emoji": "📝", "group": "rare", "description": "опросники, посвящённые Джуди" },
+    { "slug": "preobrazovanie", "tag": "Преобразование", "emoji": "🎱", "group": "rare", "description": "воссоздание Джуди в других играх" },
+    { "slug": "adaptaciya", "tag": "Адаптация", "emoji": "🌐", "group": "rare", "description": "адаптации иностранного контента" },
+    { "slug": "syurrealizm", "tag": "Сюрреализм", "emoji": "🙃", "group": "rare", "description": "экзистенциальные абстракции" },
+    { "slug": "progulki-dzhudi", "tag": "ПрогулкиДжуди", "emoji": "🎮", "group": "rare", "description": "Джуди гуляет по улицам GTA" },
+    { "slug": "yumor", "tag": "Юмор", "emoji": "😅", "group": "rare", "description": "юморески или мем-контент о Джуди" },
+    { "slug": "reddit", "tag": "Реддит", "emoji": "🌈", "group": "rare", "description": "контент из реддита Джуди" },
+    { "slug": "teorii", "tag": "Теории", "emoji": "🎓", "group": "rare", "description": "мысли о Джуди" },
+    { "slug": "djap", "tag": "djap", "emoji": "⭐", "group": "rare", "description": "daily Judy Alvarez pics, ежедневные фото Джуди (завершена)" },
+    { "slug": "23r07w0", "tag": "23R07W0", "emoji": "👣", "group": "rare", "description": "посты от Zerotwo (завершена)" },
+    { "slug": "drugoe", "tag": "Другое", "emoji": "·", "group": "other", "description": "тег встречается в архиве, в списке рубрик 2022 года отсутствует" },
+    { "slug": "oboi", "tag": "Обои", "emoji": "·", "group": "other", "description": "тег встречается в архиве, в списке рубрик 2022 года отсутствует" },
+    { "slug": "krossover", "tag": "Кроссовер", "emoji": "·", "group": "other", "description": "тег встречается в архиве, в списке рубрик 2022 года отсутствует" }
+  ]
+}
